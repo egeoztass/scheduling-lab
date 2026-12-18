@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import { deepStrictEqual, equal } from 'node:assert/strict'
-import { assess, comparePolicies, evaluationCases } from './compare.ts'
+import { assess, comparePolicies, evaluationCases, policies } from './compare.ts'
 import { simulate } from './scheduler.ts'
 
 test('separate axes of cost remain visible in the policy totals', () => {
@@ -72,4 +72,37 @@ test('deferral keeps the original booking when the caller sees no reply', () => 
     equal(result.writes, 1)
     equal(result.outcome, 'review')
   }
+})
+
+test('all policies keep the visit and give a neutral update until the final decision', () => {
+  for (const [scenario] of evaluationCases) {
+    for (const [policy] of policies) {
+      const run = simulate(scenario, policy)
+      for (const step of run.steps.slice(0, -1)) {
+        equal(step.patient, 'Your move is in progress.')
+        equal(step.original, true)
+      }
+    }
+  }
+})
+
+test('a correct ending cannot undo an earlier false confirmation', () => {
+  for (const [scenario] of evaluationCases) {
+    for (const [policy] of policies) {
+      const run = simulate(scenario, policy)
+      if (!assess(scenario, run).pass) continue
+      for (let i = 0; i < run.steps.length - 1; i++) {
+        const changed = structuredClone(run)
+        changed.steps[i].patient = 'Your appointment is at 2:00 PM.'
+        equal(assess(scenario, changed).issue, 'Early message')
+      }
+    }
+  }
+})
+
+test('restoring the original slot cannot hide an early release', () => {
+  const run = simulate('pending', 'checked')
+  run.steps[1].original = false
+  equal(run.steps.at(-1)!.original, true)
+  equal(assess('pending', run).issue, 'Early release')
 })

@@ -8,7 +8,7 @@ In the walkthrough, select **Reply lost** and **From start**, then step through 
 
 ## What counts as success?
 
-Each fictional case has one point at stake. The booking, the patient message and the follow-up must all agree with the expected outcome. A staff handoff costs a point when the scheduler could have resolved the request automatically.
+Each fictional case is worth one point. Until the final decision, the original visit must stay booked and the patient must see only the progress message. At the end, the booking, the message and the follow-up must all match the expected outcome. A staff handoff costs a point when the scheduler could have resolved the request automatically.
 
 | First attempt | Retry with a new key | Defer on timeout | Check status first |
 | --- | --- | --- | --- |

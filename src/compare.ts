@@ -43,6 +43,11 @@ export function assess(
   const reads = run.steps.filter((s) => s.action === 'Check status').length
   const originalOnly = last.original && last.later === 0
   const issue = (() => {
+    // A correct final screen cannot undo an earlier promise or a released slot.
+    for (const step of run.steps.slice(0, -1)) {
+      if (step.patient !== 'Your move is in progress.') return 'Early message'
+      if (!step.original) return 'Early release'
+    }
     if (last.later > 1) return 'Duplicate'
     if (run.writes === 0) return 'No request'
     if (scenario === 'pending' || scenario === 'taken') {

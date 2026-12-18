@@ -461,8 +461,9 @@
       <details>
         <summary>Scoring rules and limits</summary>
         <p>
-          Each case is worth one point. This exercise checks the exact patient message for each
-          outcome. A pass requires the intended booking, a matching patient message and the expected
+          Each case is worth one point. While a change is in progress, the original booking must
+          remain in place and the patient must see only the progress message. A pass also
+          requires the intended final booking, the exact message for that outcome and the expected
           follow-up. We count a handoff as a miss when the system can resolve the request on its
           own. A pending request requires a handoff and must stay the only open request.
         </p>
@@ -665,6 +666,11 @@
         const reads = run.steps.filter((s) => s.action === 'Check status').length
         const originalOnly = last.original && last.later === 0
         const issue = (() => {
+          // A correct final screen cannot undo an earlier promise or a released slot.
+          for (const step of run.steps.slice(0, -1)) {
+            if (step.patient !== 'Your move is in progress.') return 'Early message'
+            if (!step.original) return 'Early release'
+          }
           if (last.later > 1) return 'Duplicate'
           if (run.writes === 0) return 'No request'
           if (scenario === 'pending' || scenario === 'taken') {
