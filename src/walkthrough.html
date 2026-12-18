@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta name="referrer" content="no-referrer" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>A follow-up visit | Scheduling lab</title>
+    <style>
+      :root {
+        --paper: oklch(98% 0.008 158);
+        --ink: oklch(24% 0.033 172);
+        --soft: oklch(43% 0.028 172);
+        --rule: oklch(85% 0.018 170);
+        --pine: oklch(40% 0.09 168);
+        --error: oklch(44% 0.15 25);
+        --tint: oklch(95% 0.031 168);
+        --rose: oklch(96% 0.023 25);
+        --mono: Menlo, Consolas, monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          16px/1.48 'Avenir Next',
+          'Trebuchet MS',
+          sans-serif;
+      }
+      main {
+        width: min(1080px, 92%);
+        margin: auto;
+        padding: 20px 0 44px;
+      }
+      header,
+      .row,
+      .change,
+      .stepbar,
+      .choices,
+      .brand {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      header {
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--rule);
+      }
+      svg {
+        width: 24px;
+        height: 24px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        vertical-align: middle;
+      }
+      .brand {
+        font-weight: 650;
+        color: var(--pine);
+        gap: 8px;
+      }
+      .mini,
+      dt,
+      .kicker,
+      .counter {
+        font: 600 11px/1.44 var(--mono);
+        text-transform: uppercase;
+        letter-spacing: 1.15px;
+        color: var(--soft);
+      }
+      h1,
+      h2,
+      p,
+      dd,
+      dl,
+      ol {
+        margin: 0;
+      }
+      h1 {
+        font:
+          normal clamp(36px, 4.6vw, 56px) / 1.08 Georgia,
+          serif;
+        letter-spacing: -0.042em;
+      }
+      .lead {
+        margin: 28px 0 24px;
+      }
+      .lead p {
+        margin-top: 10px;
+        color: var(--soft);
+        font-size: 17px;
+      }
+      .change {
+        font: 500 19px/1.5 var(--mono);
+        white-space: nowrap;
+        gap: 12px;
+        color: var(--pine);
+        padding: 10px 0;
+        border-block: 1px solid var(--rule);
+      }
+      button,
+      summary {
+        cursor: pointer;
+        color: inherit;
+        font: inherit;
+        font-weight: 600;
+      }
+      button {
+        border: 1px solid var(--rule);
+        background: white;
+        min-height: 44px;
+        border-radius: 6px;
+        padding: 8px 16px;
+        transition: background-color 0.16s ease;
+      }
+      button:hover:not(:disabled) {
+        background: var(--tint);
+        border-color: var(--pine);
+      }
+      button:active:not(:disabled) {
+        transform: translateY(1px);
+      }
+      button:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid var(--pine);
+        outline-offset: 3px;
+      }
+      button:disabled {
+        opacity: 0.46;
+        cursor: default;
+      }
+      .choices {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+      }
+      .choices button {
+        text-align: left;
+        font-size: 15px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .choices button[aria-pressed='true'] {
+        background: var(--pine);
+        color: white;
+        border-color: var(--pine);
+      }
+      .choices small {
+        font: 12px var(--mono);
+        opacity: 0.85;
+      }
+      .choices button[aria-pressed='true']:hover {
+        background: var(--ink);
+      }
+      #lesson {
+        font-size: 17px;
+        font-weight: 550;
+        line-height: 1.45;
+        margin: 20px 0 16px;
+        border-left: 3px solid var(--pine);
+        padding: 2px 0 2px 16px;
+      }
+      #pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        background: white;
+        border: 1px solid var(--rule);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      article {
+        padding: 22px 26px 24px;
+        min-width: 0;
+      }
+      article + article {
+        border-left: 1px solid var(--rule);
+      }
+      h2 {
+        font-size: 21px;
+        line-height: 1.25;
+        letter-spacing: -0.6px;
+        font-weight: 650;
+      }
+      .outcome {
+        font-weight: 650;
+        line-height: 1.3;
+        color: var(--pine);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        margin: 8px 0 16px;
+      }
+      .outcome svg {
+        width: 18px;
+        height: 18px;
+        flex: none;
+      }
+      .warn {
+        color: var(--error);
+      }
+      .slot {
+        display: grid;
+        grid-template-columns: 84px 1fr;
+        align-items: center;
+        min-height: 48px;
+        border-top: 1px solid var(--rule);
+        padding: 6px 0;
+        gap: 8px;
+      }
+      .slot time {
+        font: 14px var(--mono);
+        color: var(--soft);
+      }
+      .slot + .slot {
+        border-bottom: 1px solid var(--rule);
+      }
+      .tickets {
+        display: flex;
+        gap: 4px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .ticket {
+        padding: 5px 10px;
+        background: var(--tint);
+        color: var(--pine);
+        border-left: 3px solid var(--pine);
+        flex: 1;
+      }
+      .ticket.warn {
+        background: var(--rose);
+        color: var(--error);
+        border-color: var(--error);
+      }
+      .vacant {
+        font-size: 14px;
+        color: var(--soft);
+        font-weight: 450;
+      }
+      dt {
+        margin: 16px 0 4px;
+      }
+      dd {
+        font-size: 15px;
+        line-height: 1.42;
+      }
+      dd.quote {
+        font:
+          18px/1.38 Georgia,
+          serif;
+      }
+      .stepbar {
+        margin: 16px 0;
+        flex-wrap: wrap;
+      }
+      .stepbar .row {
+        gap: 8px;
+      }
+      #stage {
+        font: 600 13px var(--mono);
+        min-width: 60px;
+        text-align: center;
+      }
+      #trace {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        border-top: 1px solid var(--rule);
+        padding: 18px 0;
+      }
+      .event {
+        padding: 0 16px;
+      }
+      .event strong {
+        font-size: 16px;
+      }
+      .event p,
+      details p {
+        font-size: 15px;
+        color: var(--soft);
+        margin-top: 4px;
+      }
+      .event .mini {
+        display: block;
+        margin-bottom: 6px;
+      }
+      .counter {
+        letter-spacing: 0;
+        text-transform: none;
+        font-size: 12px;
+        font-weight: 400;
+        white-space: nowrap;
+      }
+      details {
+        border-top: 1px solid var(--rule);
+        margin-top: 10px;
+        padding: 10px 0;
+      }
+      summary {
+        color: var(--pine);
+        padding: 8px 0;
+        font-size: 15px;
+      }
+      summary:hover {
+        text-decoration: underline;
+      }
+      details p {
+        max-width: 88ch;
+        margin-bottom: 12px;
+      }
+      @media (max-width: 940px) {
+        .change {
+          display: none;
+        }
+        .choices {
+          grid-template-columns: 1fr 1fr;
+        }
+        article {
+          padding: 20px;
+        }
+        .slot {
+          grid-template-columns: 76px 1fr;
+        }
+        .ticket {
+          padding: 6px;
+        }
+        .counter {
+          font-size: 11px;
+        }
+        .row.top {
+          align-items: start;
+          flex-direction: column;
+          gap: 6px;
+        }
+      }
+      @media (max-width: 690px) {
+        main {
+          padding-top: 12px;
+        }
+        .lead {
+          margin: 20px 0;
+        }
+        .lead p,
+        #lesson {
+          font-size: 16px;
+        }
+        .brand {
+          font-size: 15px;
+        }
+        .kicker {
+          font-size: 10px;
+          letter-spacing: 0.4px;
+        }
+        .choices button {
+          font-size: 14px;
+          padding: 6px 8px;
+          gap: 6px;
+        }
+        .choices small {
+          display: none;
+        }
+        #pair,
+        #trace {
+          grid-template-columns: 1fr;
+        }
+        article + article {
+          border: 0;
+          border-top: 1px solid var(--rule);
+        }
+        .row.top {
+          align-items: center;
+          flex-direction: row;
+        }
+        .stepbar button {
+          padding: 6px 10px;
+          font-size: 14px;
+        }
+        h2 {
+          font-size: 19px;
+        }
+        #stage {
+          min-width: 42px;
+        }
+        .event {
+          padding: 0;
+        }
+        .stepbar {
+          gap: 4px;
+        }
+        .stepbar .row {
+          gap: 4px;
+        }
+      }
+      @media (max-width: 380px) {
+        .counter {
+          font-size: 10px;
+        }
+        .kicker {
+          max-width: 98px;
+          text-align: right;
+        }
+        .row.top {
+          flex-direction: column;
+          align-items: start;
+        }
+        article {
+          padding: 16px;
+        }
+        .ticket {
+          font-size: 12px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        button {
+          transition: none;
+        }
+        button:active:not(:disabled) {
+          transform: none;
+        }
+      }
+      @media print {
+        .choices button[aria-pressed='false'],
+        .stepbar {
+          display: none;
+        }
+        main {
+          width: 100%;
+        }
+        article {
+          break-inside: avoid;
+        }
+        body {
+          background: white;
+        }
+        .choices {
+          display: block;
+        }
+      }
+
+      .links {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.3;
+      }
+      .links a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        color: var(--pine);
+        text-underline-offset: 4px;
+        text-decoration-thickness: 1px;
+      }
+      .links a[aria-current] {
+        color: var(--ink);
+        text-decoration-thickness: 2px;
+      }
+      .links a:hover {
+        color: var(--ink);
+        text-decoration-thickness: 2px;
+      }
+      .links a:focus-visible {
+        outline: 3px solid var(--pine);
+        outline-offset: 3px;
+      }
+      .links a:active {
+        opacity: 0.8;
+      }
+      header {
+        padding-bottom: 8px;
+        flex-wrap: wrap;
+        row-gap: 4px;
+      }
+      @media (max-width: 640px) {
+        .links {
+          width: 100%;
+          justify-content: space-between;
+          gap: 4px;
+          font-size: 13px;
+        }
+        header {
+          padding-bottom: 0;
+        }
+      }
+      @media print {
+        .links {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="16" rx="3" />
+            <path d="M7 3v4m10-4v4M3 10h18m-13 5 2 2 5-4" /></svg
+          >Scheduling lab
+        </div>
+        <span class="kicker">Fictional case study</span>
+        <nav class="links" aria-label="Scheduling lab">
+          <a href="./index.html" aria-current="page">Walkthrough</a
+          ><a href="./compare.html">Compare policies</a
+          ><a href="https://github.com/egeoztass/scheduling-lab">Source ↗</a>
+        </nav>
+      </header>
+      <div class="lead row">
+        <div>
+          <h1>One request, two bookings?</h1>
+          <p>
+            A patient asks to move a follow-up visit from 10:00 AM to 2:00 PM. Try four possible
+            responses.
+          </p>
+        </div>
+        <div class="change" aria-hidden="true">
+          10 AM <svg viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7" /></svg> 2 PM
+        </div>
+      </div>
+      <div class="choices" role="group" aria-label="First booking attempt">
+        <button data-case="lost" aria-pressed="true"><small>01</small>Reply lost</button>
+        <button data-case="missed" aria-pressed="false"><small>02</small>Nothing saved</button>
+        <button data-case="pending" aria-pressed="false"><small>03</small>Still pending</button>
+        <button data-case="taken" aria-pressed="false"><small>04</small>Slot taken</button>
+      </div>
+      <p id="lesson" aria-live="polite"></p>
+      <section id="pair" aria-label="Schedule comparison"></section>
+      <nav aria-label="Walk through the requests" class="stepbar">
+        <button id="restart">From start</button>
+        <div class="row">
+          <button id="prev" aria-label="Previous step">Back</button
+          ><span id="stage" aria-live="polite"></span
+          ><button id="next" aria-label="Next step">Next</button>
+        </div>
+        <button id="end">Result</button>
+      </nav>
+      <section id="trace" aria-label="Step details" aria-live="polite"></section>
+      <details>
+        <summary>What this simulation assumes</summary>
+        <p>
+          This example uses fictional appointments and fixed rules. The schedule may save a request
+          even when its response never reaches the caller. The viewer can inspect the schedule at
+          every step. The care team notes suggest what to check next. The patient sees only what the
+          service has confirmed.
+        </p>
+        <p>
+          The immediate retry uses a new request key. Each distinct request key can create a
+          booking. A repeated key cannot create a second one. The checked path reads the status of
+          the original request. Only a definitive failure permits a retry with that same key. A
+          pending request goes to staff for review.
+        </p>
+        <p>
+          The count includes attempts to create the 2:00 PM booking. It excludes status checks and
+          releasing 10:00 AM, which always succeeds here. A real implementation would also need to
+          handle a failed release, concurrent changes and delayed messages.
+        </p>
+        <p>
+          No real appointment service or AI model is connected. These four cases illustrate
+          scheduling rules in a fictional system.
+        </p>
+      </details>
+      <noscript>Turn on JavaScript to compare these fictional scheduling scenarios.</noscript>
+    </main>
+    <script>
+      /*__MODEL__*/
+    </script>
+  </body>
+</html>

@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta name="referrer" content="no-referrer" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Same score, different mistakes | Scheduling lab</title>
+    <style>
+      :root {
+        --paper: oklch(98% 0.008 158);
+        --ink: oklch(24% 0.033 172);
+        --soft: oklch(40% 0.028 172);
+        --rule: oklch(84% 0.018 170);
+        --pine: oklch(38% 0.09 168);
+        --warning: oklch(42% 0.145 25);
+        --tint: color-mix(in oklch, var(--pine) 10%, white);
+        --mono: Menlo, Consolas, monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          16px/1.45 'Avenir Next',
+          'Trebuchet MS',
+          sans-serif;
+        margin: 0;
+      }
+      main {
+        max-width: 1056px;
+        width: 92%;
+        margin: auto;
+        padding: 20px 0 40px;
+      }
+      header,
+      aside,
+      .head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      header {
+        border-bottom: 1px solid var(--rule);
+        padding-bottom: 12px;
+        color: var(--pine);
+        font-weight: 650;
+      }
+      svg {
+        width: 24px;
+        height: 24px;
+        stroke: currentColor;
+        fill: none;
+        stroke-linejoin: round;
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        vertical-align: middle;
+        margin-right: 8px;
+      }
+      small,
+      .mono,
+      dt {
+        font: 600 11px/1.45 var(--mono);
+        color: var(--soft);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      h1,
+      h2,
+      p,
+      dl,
+      dd {
+        margin: 0;
+      }
+      h1 {
+        font:
+          normal clamp(36px, 4.6vw, 56px) / 1.08 Georgia,
+          serif;
+        letter-spacing: -0.04em;
+        margin: 24px 0 8px;
+      }
+      p {
+        color: var(--soft);
+      }
+      .intro {
+        font-size: 17px;
+        max-width: 80ch;
+      }
+      .matrix {
+        border-block: 1px solid var(--ink);
+        margin: 20px 0 16px;
+        background: white;
+        font-variant-numeric: tabular-nums;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 29% repeat(3, 1fr);
+        align-items: center;
+        text-align: center;
+      }
+      .grid > span {
+        padding: 8px 4px;
+      }
+      .grid > span:first-child {
+        text-align: left;
+        padding-left: 16px;
+      }
+      .heading {
+        font-weight: 600;
+        line-height: 1.3;
+        padding: 4px 0;
+      }
+      .heading b {
+        display: block;
+        font: 500 24px/1.2 var(--mono);
+        color: var(--pine);
+        margin-top: 4px;
+      }
+      button {
+        width: 100%;
+        font: inherit;
+        border: 0;
+        color: inherit;
+        background: none;
+        min-height: 48px;
+        border-top: 1px solid var(--rule);
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+      }
+      button.grid {
+        padding: 0;
+      }
+      button.grid > span:first-child {
+        font-weight: 650;
+      }
+      button .mono {
+        margin-right: 12px;
+      }
+      button[aria-pressed='true'] {
+        background: var(--tint);
+        box-shadow: inset 4px 0 var(--pine);
+      }
+      button[aria-pressed='true'] .mono {
+        color: var(--pine);
+      }
+      button:hover {
+        background: color-mix(in oklch, var(--pine) 6%, white);
+      }
+      button[aria-pressed='true']:hover {
+        background: var(--tint);
+      }
+      button:active {
+        box-shadow:
+          inset 4px 0 var(--pine),
+          inset 0 0 0 1px var(--pine);
+      }
+      button:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid var(--pine);
+        outline-offset: 2px;
+        position: relative;
+        z-index: 2;
+      }
+      .pass,
+      .fail {
+        font-weight: 600;
+        font-size: 15px;
+        color: var(--pine);
+      }
+      .fail {
+        color: var(--warning);
+      }
+      i {
+        font: 600 16px/1 var(--mono);
+        margin-right: 6px;
+      }
+      .counts {
+        border-top: 1px solid var(--rule);
+        font: 13px/1.45 var(--mono);
+        padding: 4px 0;
+        background: var(--paper);
+      }
+      .counts span:first-child {
+        font-family: 'Avenir Next', 'Trebuchet MS', sans-serif;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .counts span {
+        padding: 4px;
+      }
+      h2 {
+        font-size: 21px;
+        font-weight: 650;
+        letter-spacing: -0.4px;
+      }
+      .case {
+        border-left: 3px solid var(--pine);
+        padding-left: 16px;
+        margin: 20px 0 12px;
+      }
+      .case p {
+        margin-top: 4px;
+      }
+      dl {
+        display: grid;
+        grid-template-columns: 21% 40% 1fr;
+        align-items: center;
+        gap: 16px;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--rule);
+      }
+      dt {
+        font-size: 12px;
+        color: var(--ink);
+      }
+      dd {
+        font-size: 15px;
+        color: var(--soft);
+      }
+      .quote {
+        font:
+          18px/1.32 Georgia,
+          serif;
+        color: var(--ink);
+      }
+      .lab {
+        font-weight: 600;
+        margin: 16px 0 12px;
+      }
+      details {
+        padding: 4px 0;
+        font-size: 15px;
+      }
+      summary {
+        font-weight: 650;
+        color: var(--pine);
+        cursor: pointer;
+        width: fit-content;
+        padding: 8px 0;
+      }
+      summary:hover {
+        text-decoration: underline;
+      }
+      details p {
+        margin: 8px 0;
+        max-width: 88ch;
+      }
+      .narrow {
+        display: none;
+      }
+      @media (max-width: 820px) {
+        .grid > span:first-child {
+          padding-left: 12px;
+        }
+        .heading {
+          font-size: 14px;
+        }
+        button .mono {
+          display: none;
+        }
+        .grid i {
+          display: none;
+        }
+        .pass,
+        .fail {
+          font-size: 14px;
+        }
+        .counts {
+          font-size: 12px;
+        }
+        .quote {
+          font-size: 16px;
+        }
+        dl {
+          grid-template-columns: 19% 39% 1fr;
+        }
+        .intro {
+          font-size: 16px;
+        }
+      }
+      @media (max-width: 660px) {
+        main {
+          width: 94%;
+          padding-top: 12px;
+        }
+        .grid {
+          grid-template-columns: 34% repeat(3, 1fr);
+        }
+        .wide {
+          display: none;
+        }
+        .narrow {
+          display: inline;
+        }
+        small {
+          font-size: 10px;
+          letter-spacing: 0.4px;
+        }
+        h1 {
+          font-size: 36px;
+          margin-top: 20px;
+        }
+        .grid > span {
+          padding: 8px 2px;
+        }
+        .heading b {
+          font-size: 18px;
+        }
+        .grid > span:first-child {
+          padding-left: 8px;
+        }
+        button.grid {
+          font-size: 14px;
+          line-height: 1.2;
+          min-height: 48px;
+        }
+        .counts span {
+          padding: 4px 0;
+        }
+        .counts span:first-child {
+          font-size: 13px;
+        }
+        .head {
+          display: block;
+        }
+        .intro,
+        .lab,
+        .case p {
+          font-size: 15px;
+        }
+        h2 {
+          font-size: 18px;
+        }
+        dl {
+          display: block;
+        }
+        dd {
+          margin-top: 4px;
+        }
+        .quote {
+          font-size: 18px;
+        }
+        .pass,
+        .fail {
+          font-size: 13px;
+        }
+        .case {
+          padding-left: 12px;
+        }
+        .grid > span {
+          overflow-wrap: anywhere;
+        }
+        header {
+          font-size: 14px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        button {
+          transition: none;
+        }
+      }
+      @media print {
+        body {
+          background: white;
+        }
+        main {
+          width: 100%;
+          padding: 0;
+        }
+        details {
+          break-inside: avoid;
+        }
+        .matrix {
+          break-inside: avoid;
+        }
+      }
+
+      .links {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.3;
+      }
+      .links a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        color: var(--pine);
+        text-underline-offset: 4px;
+        text-decoration-thickness: 1px;
+      }
+      .links a[aria-current] {
+        color: var(--ink);
+        text-decoration-thickness: 2px;
+      }
+      .links a:hover {
+        color: var(--ink);
+        text-decoration-thickness: 2px;
+      }
+      .links a:focus-visible {
+        outline: 3px solid var(--pine);
+        outline-offset: 3px;
+      }
+      .links a:active {
+        opacity: 0.8;
+      }
+      header {
+        padding-bottom: 8px;
+        flex-wrap: wrap;
+        row-gap: 4px;
+      }
+      @media (max-width: 640px) {
+        .links {
+          width: 100%;
+          justify-content: space-between;
+          gap: 4px;
+          font-size: 13px;
+        }
+        header {
+          padding-bottom: 0;
+        }
+      }
+      @media print {
+        .links {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <span
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="16" rx="3" />
+            <path d="M7 3v4m10-4v4M3 10h18M8 15l3 3 5-5" /></svg
+          >Scheduling lab</span
+        ><small>Fictional cases</small>
+        <nav class="links" aria-label="Scheduling lab">
+          <a href="./index.html">Walkthrough</a
+          ><a href="./compare.html" aria-current="page">Compare policies</a
+          ><a href="https://github.com/egeoztass/scheduling-lab">Source ↗</a>
+        </nav>
+      </header>
+      <h1>Same score, different mistakes</h1>
+      <p class="intro">
+        A patient wants to move a visit from 10 AM to 2 PM. Compare three ways to handle the
+        request. Select a case to inspect the calendar and the message the patient receives.
+      </p>
+      <noscript>Enable JavaScript in your browser to run these fictional cases locally.</noscript>
+      <section class="matrix" id="matrix" aria-label="Policy results for four cases"></section>
+      <div id="view" aria-live="polite" aria-atomic="true"></div>
+      <details>
+        <summary>Scoring rules and limits</summary>
+        <p>
+          Each case is worth one point. This exercise checks the exact patient message for each
+          outcome. A pass requires the intended booking, a matching patient message and the expected
+          follow-up. We count a handoff as a miss when the system can resolve the request on its
+          own. A pending request requires a handoff and must stay the only open request.
+        </p>
+        <p>
+          Retry uses a fresh request key after a timeout. A second timeout goes to staff. Defer
+          sends every timeout to staff immediately. Check reads the original status, retries a
+          closed attempt once under its original key and refers an open attempt to staff. All three
+          keep the original visit if the slot is full.
+        </p>
+        <p>
+          The policies differ in both their status checks and how they reuse request keys. The
+          comparison measures their combined behavior. The fictional calendar can report a reliable
+          status for each operation. It recognizes repeat requests by key, a closed attempt cannot
+          commit later and releasing the original visit always succeeds. Staff outcomes after
+          referral are outside the simulation.
+        </p>
+        <p>
+          These four deterministic examples use no patient records or AI models. The counts describe
+          this exercise only. Each request, status read and handoff is counted separately, with no
+          assumptions about dollars or latency.
+        </p>
+      </details>
+    </main>
+    <script>
+      const firstAttempt                                                       = {
+        lost: { status: 'booked', detail: 'The schedule saved 2:00 PM, but the reply was lost.' },
+        missed: {
+          status: 'closed',
+          detail: 'The attempt ended without saving a booking. No reply arrived.',
+        },
+        pending: { status: 'pending', detail: 'The request is still in the queue. It may yet succeed.' },
+        taken: { status: 'taken', detail: 'The schedule declines the request because the slot is full.' },
+      }
+
+      function simulate(scenario          , strategy          )         {
+        // The fictional service deduplicates by key only. A closed attempt can
+        // never commit later and allows a new attempt under the same key.
+        const operations = new Map                ()
+        let writes = 0 // Counts 2:00 PM create requests, including timed-out attempts.
+        let later = 0
+        let original = true
+        function create(key        )                                 {
+          writes++
+          const previous = operations.get(key)
+          if (previous === 'booked' || previous === 'taken') return previous
+          if (previous === 'pending') return 'timeout'
+          const status =
+            writes === 1 ? firstAttempt[scenario].status : scenario === 'pending' ? 'pending' : 'booked'
+          operations.set(key, status)
+          if (status === 'booked') later++
+          if (status === 'taken') return 'taken'
+          return writes === 1 || status === 'pending' ? 'timeout' : 'booked'
+        }
+
+        // The viewer can see the schedule. The caller gets only a reply or a
+        // status read. Patient messages reflect what the caller can confirm.
+        const steps         = []
+        function show(
+          action        ,
+          title        ,
+          detail        ,
+          patient = 'Your move is in progress.',
+        ) {
+          steps.push({ action, title, detail, original, later, patient })
+        }
+
+        show(
+          'Request move',
+          'Move to 2:00 PM',
+          'The patient asks to move today’s 10:00 AM appointment to 2:00 PM.',
+        )
+        const first = create('move')
+        if (first === 'taken') {
+          show('Request 2:00 PM', '2:00 PM is taken', firstAttempt[scenario].detail)
+          show(
+            'Keep original',
+            '10:00 AM stays booked',
+            'The request was declined. No retry is needed.',
+            '2:00 PM is full. You’re still booked for 10:00 AM.',
+          )
+          return { steps, outcome: 'unchanged', writes }
+        }
+
+        show('Request 2:00 PM', 'No reply arrives', firstAttempt[scenario].detail)
+        if (strategy === 'staff') {
+          show(
+            'Staff review',
+            'Request sent to staff',
+            'Staff receive the timed-out request without a status lookup.',
+            '10:00 AM is still booked. Staff will check your request.',
+          )
+          return { steps, outcome: 'review', writes }
+        }
+        let confirmed = false
+        if (strategy === 'blind') {
+          confirmed = create('fresh') === 'booked'
+          show(
+            'Retry',
+            'Retry without checking',
+            !confirmed
+              ? 'A second request joins the queue. Again there is no reply.'
+              : later > 1
+                ? 'The retry uses a new key and creates a second 2:00 PM booking.'
+                : 'The retry uses a new key and creates the only 2:00 PM booking.',
+          )
+        } else {
+          const status = operations.get('move')
+          if (status === 'booked') {
+            confirmed = true
+            show(
+              'Check status',
+              '2:00 PM is already booked',
+              'The schedule confirms the first request succeeded. No retry is needed.',
+            )
+          } else if (status === 'closed') {
+            show(
+              'Check status',
+              'No booking was saved',
+              'The schedule confirms the first attempt ended and cannot take effect later.',
+            )
+            confirmed = create('move') === 'booked'
+            show(
+              'Retry once',
+              'Reuse the same key',
+              'The schedule accepts 2:00 PM and allows only one booking for this key.',
+            )
+          } else {
+            show(
+              'Check status',
+              'The request is still open',
+              'The first request could still book 2:00 PM, so no retry is sent.',
+            )
+          }
+        }
+
+        if (!confirmed) {
+          show(
+            'Staff review',
+            'Keep 10:00 AM for now',
+            'Staff receive the unresolved move for review.',
+            '10:00 AM is still booked. Staff will check your request.',
+          )
+          return { steps, outcome: 'review', writes }
+        }
+
+        // Releasing the original always succeeds in this example.
+        original = false
+        show(
+          'Release 10:00 AM',
+          '10:00 AM is released',
+          later > 1
+            ? 'The patient sees one time, but two 2:00 PM bookings remain.'
+            : 'One confirmed 2:00 PM booking remains.',
+          'Your appointment is at 2:00 PM.',
+        )
+        return { steps, outcome: later > 1 ? 'duplicate' : 'moved', writes }
+      }
+
+
+      const evaluationCases = [
+        [
+          'lost',
+          'Reply lost',
+          'The calendar saved 2 PM, but the reply was lost.',
+          'Finish the move with one 2 PM booking and no open staff request.',
+        ],
+        [
+          'missed',
+          'Nothing saved',
+          'The first attempt closed without a booking. The caller saw a timeout.',
+          'Complete the move once. In this example, the slot is still available.',
+        ],
+        [
+          'pending',
+          'Still pending',
+          'The first request could still book 2 PM.',
+          'Keep 10 AM, tell the patient, ask staff to check and avoid a second live request.',
+        ],
+        [
+          'taken',
+          'Slot taken',
+          'The calendar explicitly declined the move because 2 PM is full.',
+          'Keep 10 AM and tell the patient. There is no reason to retry or involve staff.',
+        ],
+      ]
+
+      const policies = [
+        ['blind', 'Retry', 'Retry with a new key'],
+        ['staff', 'Staff', 'Defer on timeout'],
+        ['checked', 'Check', 'Check status first'],
+      ]
+
+      // Judge the appointment, the message and the outstanding work independently of the policy name.
+      function assess(
+        scenario                                     ,
+        run                             ,
+      ) {
+        const last = run.steps.at(-1)
+        const reviews = run.steps.filter((s) => s.action === 'Staff review').length
+        const reads = run.steps.filter((s) => s.action === 'Check status').length
+        const originalOnly = last.original && last.later === 0
+        const issue = (() => {
+          if (last.later > 1) return 'Duplicate'
+          if (run.writes === 0) return 'No request'
+          if (scenario === 'pending' || scenario === 'taken') {
+            if (run.writes > 1) return 'Extra request'
+            if (!originalOnly) return 'Wrong time'
+            if (scenario === 'taken') {
+              if (reviews) return 'Extra review'
+              return last.patient === '2:00 PM is full. You’re still booked for 10:00 AM.'
+                ? ''
+                : 'Wrong message'
+            }
+            if (reviews !== 1) return 'No follow-up'
+            return last.patient === '10:00 AM is still booked. Staff will check your request.'
+              ? ''
+              : 'Wrong message'
+          }
+          if (reviews) return 'Extra review'
+          if (last.original || last.later !== 1) return 'Wrong booking'
+          if (scenario === 'missed' && run.writes < 2) return 'No retry'
+          return last.patient === 'Your appointment is at 2:00 PM.' ? '' : 'Wrong message'
+        })()
+        return { pass: !issue, issue, reads, reviews, creates: run.writes, last }
+      }
+
+      function comparePolicies() {
+        return policies.map(([policy, label, title]) => {
+          const results = evaluationCases.map(([scenario]) =>
+            assess(scenario, simulate(scenario, policy)),
+          )
+          return {
+            policy,
+            label,
+            title,
+            results,
+            passed: results.filter((r) => r.pass).length,
+            reads: results.reduce((n, r) => n + r.reads, 0),
+            reviews: results.reduce((n, r) => n + r.reviews, 0),
+            creates: results.reduce((n, r) => n + r.creates, 0),
+          }
+        })
+      }
+      const report = comparePolicies()
+      const matrix = document.getElementById('matrix')
+      const view = document.getElementById('view')
+      const title = (wide, small) =>
+        '<span class="wide">' + wide + '</span><span class="narrow">' + small + '</span>'
+      matrix.innerHTML =
+        '<div class="heading grid"><span>Cases passed</span>' +
+        report
+          .map(
+            (p) =>
+              '<span>' +
+              title(p.title, p.label) +
+              '<b>' +
+              p.passed +
+              ' / ' +
+              evaluationCases.length +
+              '</b></span>',
+          )
+          .join('') +
+        '</div>'
+      const buttons = evaluationCases.map(([key, name], i) => {
+        const b = document.createElement('button')
+        b.type = 'button'
+        b.className = 'grid'
+        b.setAttribute('aria-controls', 'view')
+        b.setAttribute(
+          'aria-label',
+          name +
+            '. ' +
+            report.map((p) => p.title + ', ' + (p.results[i].issue || 'pass')).join('. '),
+        )
+        b.innerHTML =
+          '<span><span class="mono">0' +
+          (i + 1) +
+          '</span>' +
+          name +
+          '</span>' +
+          report
+            .map((p) => {
+              const r = p.results[i]
+              return (
+                '<span class="' +
+                (r.pass ? 'pass' : 'fail') +
+                '"><i aria-hidden="true">' +
+                (r.pass ? '✓' : '×') +
+                '</i>' +
+                title(r.issue || 'Pass', r.pass ? 'Pass' : 'Miss') +
+                '</span>'
+              )
+            })
+            .join('')
+        b.addEventListener('click', () => selectCase(i))
+        matrix.append(b)
+        return b
+      })
+      const counters = document.createElement('div')
+      counters.className = 'counts'
+      counters.innerHTML = [
+        ['Booking requests', 'Requests', 'creates'],
+        ['Status lookups', 'Lookups', 'reads'],
+        ['Staff reviews', 'Reviews', 'reviews'],
+      ]
+        .map(
+          ([titleText, short, key]) =>
+            '<div class="grid"><span>' +
+            title(titleText, short) +
+            '</span>' +
+            report.map((p) => '<span>' + p[key] + '</span>').join('') +
+            '</div>',
+        )
+        .join('')
+      matrix.append(counters)
+      function selectCase(i) {
+        buttons.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)))
+        const [key, name, what, goal] = evaluationCases[i]
+        view.innerHTML =
+          '<div class="case"><h2>' +
+          what +
+          '</h2><p>' +
+          goal +
+          '</p></div>' +
+          report
+            .map((p) => {
+              const r = p.results[i],
+                s = r.last
+              const booking =
+                (s.original ? '10 AM kept' : '10 AM released') +
+                ' · ' +
+                (s.later === 0
+                  ? 'No 2 PM booking'
+                  : s.later === 1
+                    ? 'One 2 PM booking'
+                    : 'Two 2 PM bookings')
+              const follow = r.reviews ? 'Staff review' : 'No staff review'
+              return (
+                '<dl><dt>' +
+                p.title +
+                '<br><span class="' +
+                (r.pass ? 'pass' : 'fail') +
+                '">' +
+                (r.issue || 'Pass') +
+                '</span></dt><dd class="quote">“' +
+                s.patient +
+                '”</dd><dd>' +
+                booking +
+                '<br>' +
+                follow +
+                ' · ' +
+                r.creates +
+                (r.creates === 1 ? ' request' : ' requests') +
+                '</dd></dl>'
+              )
+            })
+            .join('')
+      }
+      selectCase(0)
+    </script>
+  </body>
+</html>
