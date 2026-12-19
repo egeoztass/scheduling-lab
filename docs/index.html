@@ -1,857 +1,1882 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta name="referrer" content="no-referrer" />
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"
     />
-    <title>A follow-up visit | Scheduling lab</title>
+    <meta name="description" content="A patient wants to move a follow-up from 10 AM to 2 PM. Pick a scenario." />
+    <title>One request, two bookings? | Scheduling Lab</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2036%2036%22%20fill%3D%22none%22%20aria-hidden%3D%22true%22%3E%3Cg%20stroke%3D%22%232655cb%22%20stroke-width%3D%223.35%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%203a15%2015%200%201%200%2015%2015%22%2F%3E%3Cpath%20d%3D%22M18%209a9%209%200%201%200%209%209%22%2F%3E%3Cpath%20d%3D%22M18%2018%2029%207%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" />
     <style>
       :root {
-        --paper: oklch(98% 0.008 158);
-        --ink: oklch(24% 0.033 172);
-        --soft: oklch(43% 0.028 172);
-        --rule: oklch(85% 0.018 170);
-        --pine: oklch(40% 0.09 168);
-        --error: oklch(44% 0.15 25);
-        --tint: oklch(95% 0.031 168);
-        --rose: oklch(96% 0.023 25);
-        --mono: Menlo, Consolas, monospace;
-      }
-      * {
-        box-sizing: border-box;
-      }
-      body {
-        margin: 0;
-        background: var(--paper);
-        color: var(--ink);
-        font:
-          16px/1.48 'Avenir Next',
-          'Trebuchet MS',
-          sans-serif;
-      }
-      main {
-        width: min(1080px, 92%);
-        margin: auto;
-        padding: 20px 0 44px;
-      }
-      header,
-      .row,
-      .change,
-      .stepbar,
-      .choices,
-      .brand {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-      }
-      header {
-        padding-bottom: 16px;
-        border-bottom: 1px solid var(--rule);
-      }
-      svg {
-        width: 24px;
-        height: 24px;
-        stroke: currentColor;
-        fill: none;
-        stroke-width: 1.7;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-        vertical-align: middle;
-      }
-      .brand {
-        font-weight: 650;
-        color: var(--pine);
-        gap: 8px;
-      }
-      .mini,
-      dt,
-      .kicker,
-      .counter {
-        font: 600 11px/1.44 var(--mono);
-        text-transform: uppercase;
-        letter-spacing: 1.15px;
-        color: var(--soft);
-      }
-      h1,
-      h2,
-      p,
-      dd,
-      dl,
-      ol {
-        margin: 0;
-      }
-      h1 {
-        font:
-          normal clamp(36px, 4.6vw, 56px) / 1.08 Georgia,
-          serif;
-        letter-spacing: -0.042em;
-      }
-      .lead {
-        margin: 28px 0 24px;
-      }
-      .lead p {
-        margin-top: 10px;
-        color: var(--soft);
-        font-size: 17px;
-      }
-      .change {
-        font: 500 19px/1.5 var(--mono);
-        white-space: nowrap;
-        gap: 12px;
-        color: var(--pine);
-        padding: 10px 0;
-        border-block: 1px solid var(--rule);
-      }
-      button,
-      summary {
-        cursor: pointer;
-        color: inherit;
-        font: inherit;
-        font-weight: 600;
-      }
-      button {
-        border: 1px solid var(--rule);
-        background: white;
-        min-height: 44px;
-        border-radius: 6px;
-        padding: 8px 16px;
-        transition: background-color 0.16s ease;
-      }
-      button:hover:not(:disabled) {
-        background: var(--tint);
-        border-color: var(--pine);
-      }
-      button:active:not(:disabled) {
-        transform: translateY(1px);
-      }
-      button:focus-visible,
-      summary:focus-visible {
-        outline: 3px solid var(--pine);
-        outline-offset: 3px;
-      }
-      button:disabled {
-        opacity: 0.46;
-        cursor: default;
-      }
-      .choices {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 8px;
-      }
-      .choices button {
-        text-align: left;
-        font-size: 15px;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-      }
-      .choices button[aria-pressed='true'] {
-        background: var(--pine);
-        color: white;
-        border-color: var(--pine);
-      }
-      .choices small {
-        font: 12px var(--mono);
-        opacity: 0.85;
-      }
-      .choices button[aria-pressed='true']:hover {
-        background: var(--ink);
-      }
-      #lesson {
-        font-size: 17px;
-        font-weight: 550;
-        line-height: 1.45;
-        margin: 20px 0 16px;
-        border-left: 3px solid var(--pine);
-        padding: 2px 0 2px 16px;
-      }
-      #pair {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        background: white;
-        border: 1px solid var(--rule);
-        border-radius: 10px;
-        overflow: hidden;
-      }
-      article {
-        padding: 22px 26px 24px;
-        min-width: 0;
-      }
-      article + article {
-        border-left: 1px solid var(--rule);
-      }
-      h2 {
-        font-size: 21px;
-        line-height: 1.25;
-        letter-spacing: -0.6px;
-        font-weight: 650;
-      }
-      .outcome {
-        font-weight: 650;
-        line-height: 1.3;
-        color: var(--pine);
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 14px;
-        margin: 8px 0 16px;
-      }
-      .outcome svg {
-        width: 18px;
-        height: 18px;
-        flex: none;
-      }
-      .warn {
-        color: var(--error);
-      }
-      .slot {
-        display: grid;
-        grid-template-columns: 84px 1fr;
-        align-items: center;
-        min-height: 48px;
-        border-top: 1px solid var(--rule);
-        padding: 6px 0;
-        gap: 8px;
-      }
-      .slot time {
-        font: 14px var(--mono);
-        color: var(--soft);
-      }
-      .slot + .slot {
-        border-bottom: 1px solid var(--rule);
-      }
-      .tickets {
-        display: flex;
-        gap: 4px;
-        font-size: 14px;
-        font-weight: 600;
-      }
-      .ticket {
-        padding: 5px 10px;
-        background: var(--tint);
-        color: var(--pine);
-        border-left: 3px solid var(--pine);
-        flex: 1;
-      }
-      .ticket.warn {
-        background: var(--rose);
-        color: var(--error);
-        border-color: var(--error);
-      }
-      .vacant {
-        font-size: 14px;
-        color: var(--soft);
-        font-weight: 450;
-      }
-      dt {
-        margin: 16px 0 4px;
-      }
-      dd {
-        font-size: 15px;
-        line-height: 1.42;
-      }
-      dd.quote {
-        font:
-          18px/1.38 Georgia,
-          serif;
-      }
-      .stepbar {
-        margin: 16px 0;
-        flex-wrap: wrap;
-      }
-      .stepbar .row {
-        gap: 8px;
-      }
-      #stage {
-        font: 600 13px var(--mono);
-        min-width: 60px;
-        text-align: center;
-      }
-      #trace {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 24px;
-        border-top: 1px solid var(--rule);
-        padding: 18px 0;
-      }
-      .event {
-        padding: 0 16px;
-      }
-      .event strong {
-        font-size: 16px;
-      }
-      .event p,
-      details p {
-        font-size: 15px;
-        color: var(--soft);
-        margin-top: 4px;
-      }
-      .event .mini {
-        display: block;
-        margin-bottom: 6px;
-      }
-      .counter {
-        letter-spacing: 0;
-        text-transform: none;
-        font-size: 12px;
-        font-weight: 400;
-        white-space: nowrap;
-      }
-      details {
-        border-top: 1px solid var(--rule);
-        margin-top: 10px;
-        padding: 10px 0;
-      }
-      summary {
-        color: var(--pine);
-        padding: 8px 0;
-        font-size: 15px;
-      }
-      summary:hover {
-        text-decoration: underline;
-      }
-      details p {
-        max-width: 88ch;
-        margin-bottom: 12px;
-      }
-      @media (max-width: 940px) {
-        .change {
-          display: none;
-        }
-        .choices {
-          grid-template-columns: 1fr 1fr;
-        }
-        article {
-          padding: 20px;
-        }
-        .slot {
-          grid-template-columns: 76px 1fr;
-        }
-        .ticket {
-          padding: 6px;
-        }
-        .counter {
-          font-size: 11px;
-        }
-        .row.top {
-          align-items: start;
-          flex-direction: column;
-          gap: 6px;
-        }
-      }
-      @media (max-width: 690px) {
-        main {
-          padding-top: 12px;
-        }
-        .lead {
-          margin: 20px 0;
-        }
-        .lead p,
-        #lesson {
-          font-size: 16px;
-        }
-        .brand {
-          font-size: 15px;
-        }
-        .kicker {
-          font-size: 10px;
-          letter-spacing: 0.4px;
-        }
-        .choices button {
-          font-size: 14px;
-          padding: 6px 8px;
-          gap: 6px;
-        }
-        .choices small {
-          display: none;
-        }
-        #pair,
-        #trace {
-          grid-template-columns: 1fr;
-        }
-        article + article {
-          border: 0;
-          border-top: 1px solid var(--rule);
-        }
-        .row.top {
-          align-items: center;
-          flex-direction: row;
-        }
-        .stepbar button {
-          padding: 6px 10px;
-          font-size: 14px;
-        }
-        h2 {
-          font-size: 19px;
-        }
-        #stage {
-          min-width: 42px;
-        }
-        .event {
-          padding: 0;
-        }
-        .stepbar {
-          gap: 4px;
-        }
-        .stepbar .row {
-          gap: 4px;
-        }
-      }
-      @media (max-width: 380px) {
-        .counter {
-          font-size: 10px;
-        }
-        .kicker {
-          max-width: 98px;
-          text-align: right;
-        }
-        .row.top {
-          flex-direction: column;
-          align-items: start;
-        }
-        article {
-          padding: 16px;
-        }
-        .ticket {
-          font-size: 12px;
-        }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        button {
-          transition: none;
-        }
-        button:active:not(:disabled) {
-          transform: none;
-        }
-      }
-      @media print {
-        .choices button[aria-pressed='false'],
-        .stepbar {
-          display: none;
-        }
-        main {
-          width: 100%;
-        }
-        article {
-          break-inside: avoid;
-        }
-        body {
-          background: white;
-        }
-        .choices {
-          display: block;
-        }
-      }
+  --paper: oklch(98.5% 0.005 248);
+  --ink: oklch(23% 0.04 253);
+  --muted: oklch(44% 0.032 252);
+  --blue: oklch(47% 0.2 261);
+  --rust: oklch(47% 0.17 28);
+  --green: oklch(41% 0.1 170);
+  --line: #dce2ed;
+  --faint: #eef2f8;
+  --tint: #eff4ff;
+  --mono: Menlo, Consolas, monospace;
+  --sans: 'Avenir Next', Avenir, 'Segoe UI', 'Helvetica Neue', sans-serif;
+  --serif: Georgia, 'Times New Roman', serif;
+  color-scheme: light;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.45 var(--sans);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+p,
+ol {
+  margin: 0;
+}
+a,
+button,
+summary {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-weight: 600;
+}
+button,
+summary,
+a {
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+button:disabled {
+  cursor: default;
+  color: #9faabe;
+}
+button:active:not(:disabled),
+a:active,
+summary:active {
+  opacity: 0.75;
+}
+a {
+  text-decoration: none;
+  color: var(--blue);
+  font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+}
+a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+  position: relative;
+  z-index: 2;
+}
+svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  fill: none;
+  flex: none;
+  vertical-align: middle;
+}
+.sr,
+.skip:not(:focus) {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.skip:focus {
+  position: fixed;
+  background: white;
+  padding: 12px;
+  z-index: 20;
+}
+.wrap {
+  width: min(1104px, 91%);
+  margin-inline: auto;
+}
+.mast {
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+.bar,
+.wordmark,
+.mast nav,
+.intro,
+.clocks,
+.scenarios,
+.message,
+.messageLabel,
+.outcome,
+.slot,
+.tickets,
+.visit,
+.controls,
+.track,
+.arrows,
+.play,
+footer,
+summary,
+.score,
+.verdict,
+.caseInfo {
+  display: flex;
+  align-items: center;
+}
+.bar {
+  height: 64px;
+  justify-content: space-between;
+  gap: 24px;
+}
+.wordmark {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.75px;
+  gap: 10px;
+}
+.wordmark svg {
+  width: 32px;
+  height: 32px;
+}
+.mast nav {
+  align-self: stretch;
+  gap: 32px;
+}
+.mast a {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  height: 100%;
+}
+.mast nav a {
+  position: relative;
+}
+.mast nav a[aria-current],
+.mast a:hover {
+  color: var(--blue);
+  text-decoration: none;
+}
+.mast nav a[aria-current]:after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 3px;
+  background: var(--blue);
+}
+.source svg {
+  width: 18px;
+  height: 18px;
+  margin-right: 8px;
+}
+.source span {
+  white-space: pre;
+}
+.source svg:last-child {
+  width: 13px;
+  height: 13px;
+  margin: 0 0 0 6px;
+}
+.intro {
+  gap: 24px;
+  justify-content: space-between;
+  padding: 28px 0 20px;
+}
+h1 {
+  font-size: clamp(32px, 3.65vw, 48px);
+  letter-spacing: -0.054em;
+  line-height: 1.1;
+  font-weight: 650;
+  text-wrap: balance;
+}
+.intro p {
+  margin-top: 10px;
+  max-width: 82ch;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.clocks {
+  flex: none;
+  gap: 12px;
+  padding-right: 4px;
+}
+.clocks div {
+  color: var(--muted);
+  text-align: center;
+}
+.clocks div:last-child {
+  color: var(--blue);
+}
+.clocks div svg {
+  display: block;
+  width: 60px;
+  height: 60px;
+}
+.clocks span {
+  display: block;
+  font: 600 11px/1.2 var(--mono);
+  margin-top: 4px;
+  letter-spacing: 0.035em;
+}
+.clocks > svg {
+  width: 68px;
+  height: 24px;
+  margin-top: -16px;
+  color: var(--blue);
+}
+.scenarios {
+  gap: 32px;
+  padding-left: 4px;
+}
+.scenarios button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 4px;
+  color: var(--muted);
+  font-size: 15px;
+}
+.scenarios button span,
+.caseNo {
+  font: 500 12px var(--mono);
+  color: var(--muted);
+}
+.scenarios button:after {
+  position: absolute;
+  bottom: -1px;
+  inset-inline: 0;
+  height: 3px;
+  content: '';
+  background: transparent;
+  z-index: 1;
+}
+.scenarios button:hover:after {
+  background: #abc3fb;
+}
+.scenarios button[aria-pressed='true']:after {
+  background: var(--blue);
+}
+.scenarios button:is([aria-pressed='true'], :hover),
+.scenarios button[aria-pressed='true'] span {
+  color: var(--blue);
+}
+.board {
+  background: white;
+  border: 1px solid #d5dfed;
+  border-radius: 16px;
+  box-shadow:
+    0 6px 20px #183a6c06,
+    0 1px 3px #14305a07;
+}
+.message {
+  background: linear-gradient(105deg, #eaf0ff, #f3f7ff);
+  border-bottom: 1px solid #d6e2fb;
+  min-height: 80px;
+  padding: 12px 28px;
+  gap: 24px;
+  border-radius: 15px 15px 0 0;
+}
+.messageLabel {
+  color: var(--blue);
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 650;
+  flex: none;
+}
+.message q {
+  font: normal clamp(21px, 2.1vw, 26px) / 1.35 var(--serif);
+  letter-spacing: -0.015em;
+}
+.message.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 56px;
+}
+.split > div {
+  min-width: 0;
+}
+.split q,
+.split b {
+  display: block;
+}
+.split b {
+  font-size: 13px;
+  color: var(--muted);
+}
+.split q {
+  font-size: 19px;
+}
+.pair,
+.traces {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.pair article {
+  min-width: 0;
+  padding: 20px 28px 16px;
+  display: flex;
+  flex-direction: column;
+}
+.pair article + article {
+  border-left: 1px solid var(--line);
+}
+.pair h2 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: -0.025em;
+}
+.outcome {
+  font-weight: 650;
+  font-size: clamp(24px, 2.85vw, 36px);
+  letter-spacing: -0.042em;
+  line-height: 1.15;
+  gap: 12px;
+  margin: 4px 0 16px;
+}
+.outcome svg {
+  width: 24px;
+  height: 24px;
+  order: 1;
+}
+.good {
+  color: var(--green);
+}
+.bad {
+  color: var(--rust);
+}
+.neutral {
+  color: var(--blue);
+}
+.outcome.good svg {
+  color: white;
+  background: var(--green);
+  border-radius: 50%;
+  padding: 4px;
+  stroke-width: 3;
+}
+.schedule {
+  border-block: 1px solid var(--line);
+}
+.slot {
+  gap: 16px;
+  min-height: 56px;
+  padding-block: 8px;
+}
+.slot + .slot {
+  border-top: 1px dashed #cad3e1;
+}
+time {
+  flex: none;
+  width: 56px;
+  color: var(--muted);
+  font: 500 13px var(--mono);
+}
+.tickets {
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+.visit,
+.empty {
+  flex: 1;
+  font-size: 14px;
+  line-height: 1.2;
+  font-weight: 600;
+}
+.visit {
+  min-height: 40px;
+  gap: 8px;
+  background: #e5f6ef;
+  color: var(--green);
+  padding: 8px 12px;
+  border-left: 3px solid currentColor;
+  border-radius: 2px 6px 6px 2px;
+}
+.visit svg {
+  width: 16px;
+  height: 16px;
+}
+.double {
+  color: var(--rust);
+  background: #ffebe6;
+}
+.empty {
+  color: var(--muted);
+  font-weight: 500;
+}
+.explain {
+  font-size: 15px;
+  color: var(--muted);
+  line-height: 1.5;
+  margin-top: 12px;
+  min-height: 3em;
+}
+.controls {
+  border-top: 1px solid var(--line);
+  gap: 36px;
+  justify-content: space-between;
+  padding: 14px 28px;
+}
+.play {
+  justify-content: center;
+  gap: 8px;
+  width: 116px;
+  min-height: 44px;
+  border-radius: 8px;
+  background: var(--blue);
+  color: white;
+  font-size: 15px;
+  flex: none;
+}
+.play svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.2px;
+}
+.play:hover {
+  background: #143a9f;
+}
+.track {
+  flex: 1;
+  justify-content: space-between;
+  gap: 8px;
+}
+.track button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  position: relative;
+  font-size: 13px;
+  color: var(--muted);
+  min-height: 44px;
+}
+.track button:not(:last-child) {
+  flex: 1;
+}
+.track button:not(:last-child):after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+  min-width: 8px;
+}
+.dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid #b7c3d8;
+  display: grid;
+  place-items: center;
+  font: 600 12px var(--mono);
+}
+.track .past .dot {
+  border-color: #b8cbfa;
+  color: var(--blue);
+  background: var(--tint);
+}
+.track .past:not(:last-child):after {
+  background: #b6c9f7;
+}
+.track button[aria-current],
+.track button:hover {
+  color: var(--blue);
+}
+.track button[aria-current] .dot {
+  background: var(--blue);
+  color: white;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 4px var(--tint);
+}
+.track button:hover .dot {
+  border-color: var(--blue);
+}
+.arrows {
+  gap: 6px;
+}
+.arrows button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #d3dce9;
+  border-radius: 8px;
+}
+.arrows button:disabled {
+  border-color: var(--line);
+  background: var(--paper);
+}
+.arrows button:hover:not(:disabled) {
+  color: var(--blue);
+  background: var(--tint);
+  border-color: #b8cbfa;
+}
+.fold {
+  border-bottom: 1px solid var(--line);
+}
+.board + .sr + .fold,
+.caseRows + .fold {
+  margin-top: 12px;
+}
+summary {
+  list-style: none;
+  font-weight: 600;
+  font-size: 15px;
+  gap: 10px;
+  padding: 16px 0;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary:hover,
+details[open] summary {
+  color: var(--blue);
+}
+summary span:last-child {
+  margin-left: auto;
+}
+summary svg {
+  width: 18px;
+  height: 18px;
+}
+details[open] summary span:last-child svg {
+  transform: rotate(180deg);
+}
+.prose,
+.traces {
+  font-size: 15px;
+  line-height: 1.6;
+  padding: 4px 0 24px;
+  color: var(--muted);
+}
+.prose {
+  max-width: 80ch;
+}
+.prose p + p {
+  margin-top: 12px;
+}
+.traces {
+  gap: 40px;
+}
+.traces ol {
+  padding-left: 20px;
+}
+.traces li,
+.traces article > p {
+  margin-top: 12px;
+}
+.traces b,
+h3 {
+  color: var(--ink);
+  font-weight: 650;
+}
+.traces h3 {
+  font-size: 17px;
+}
+footer {
+  font-size: 14px;
+  padding: 24px 0 36px;
+  color: var(--muted);
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+footer a,
+.caseInfo a {
+  gap: 8px;
+  min-height: 40px;
+}
+footer svg,
+.caseInfo svg {
+  width: 16px;
+  height: 16px;
+}
+.small {
+  display: none;
+}
+table {
+  width: 100%;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+th,
+td {
+  padding: 0;
+  text-align: left;
+}
+th {
+  font-weight: 600;
+}
+th:first-child {
+  width: 26%;
+  padding-left: 28px;
+}
+thead th {
+  vertical-align: bottom;
+  padding-block: 20px 16px;
+  font-size: 15px;
+}
+thead th:first-child {
+  vertical-align: middle;
+  color: var(--muted);
+}
+.score {
+  gap: 14px;
+  color: var(--ink);
+  margin-top: 8px;
+}
+.score b {
+  font-weight: 650;
+  font-size: 32px;
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+}
+.score small {
+  font-weight: 500;
+  font-size: 19px;
+  color: var(--muted);
+  letter-spacing: 0;
+}
+.marks {
+  display: flex;
+  gap: 4px;
+}
+.marks i {
+  width: 10px;
+  height: 20px;
+  background: #e0e6f0;
+  border-radius: 2px;
+}
+.marks .hit {
+  background: var(--blue);
+}
+.marks .miss {
+  background: repeating-linear-gradient(-45deg, #cfdae8, #cfdae8 2px, #f2f5fa 2px, #f2f5fa 4px);
+}
+tbody tr {
+  cursor: pointer;
+}
+tbody th,
+tbody td {
+  border-top: 1px solid var(--line);
+}
+tbody button {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  min-height: 52px;
+  padding: 4px 24px 4px 0;
+  font-size: 15px;
+  color: var(--ink);
+}
+tbody button svg {
+  width: 14px;
+  height: 14px;
+  margin-left: auto;
+}
+tbody tr:hover {
+  background: #f5f8fc;
+}
+tbody tr.selected {
+  background: var(--tint);
+}
+.selected th {
+  box-shadow: inset 4px 0 var(--blue);
+}
+.selected button,
+.selected .caseNo {
+  color: var(--blue);
+}
+.verdict {
+  font-size: 14px;
+  gap: 8px;
+  font-weight: 600;
+}
+.verdict svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2;
+}
+tfoot tr:first-child > * {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+tfoot tr:last-child > * {
+  padding-bottom: 16px;
+}
+tfoot tr > * {
+  background: #f7f9fc;
+  color: var(--muted);
+  font-size: 14px;
+  padding-block: 4px;
+}
+tfoot td {
+  font: 600 14px var(--mono);
+  color: var(--ink);
+}
+tfoot tr:last-child th {
+  border-radius: 0 0 0 15px;
+}
+tfoot tr:last-child td:last-child {
+  border-radius: 0 0 15px 0;
+}
+.caseInfo {
+  justify-content: space-between;
+  gap: 20px;
+  margin: 28px 0 16px;
+}
+.caseInfo h2 {
+  font-weight: 650;
+  font-size: 22px;
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+}
+.caseInfo p {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 15px;
+}
+.caseInfo a {
+  font-size: 14px;
+  white-space: nowrap;
+}
+.caseRows {
+  border-block: 1px solid var(--line);
+  margin-bottom: 8px;
+}
+.caseRows article {
+  display: grid;
+  grid-template-columns: 24% 37% 1fr;
+  gap: 24px;
+  align-items: center;
+  padding-block: 16px;
+}
+.caseRows article + article {
+  border-top: 1px solid var(--line);
+}
+.caseRows h3 {
+  font-size: 15px;
+}
+.caseRows .verdict {
+  margin-top: 4px;
+}
+.caseRows q {
+  font: 19px/1.35 var(--serif);
+}
+.caseRows p {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+@media (max-width: 980px) {
+  .controls {
+    gap: 20px;
+    padding-inline: 20px;
+  }
+  .track .stepname {
+    display: none;
+  }
+  .track button[aria-current] .stepname {
+    display: inline;
+  }
+  .clocks > svg {
+    width: 44px;
+  }
+  .clocks div svg {
+    width: 52px;
+    height: 52px;
+  }
+  .pair article {
+    padding: 20px;
+  }
+  .visit {
+    padding-inline: 8px;
+  }
+  .message {
+    padding: 12px 20px;
+  }
+  .caseNo {
+    display: none;
+  }
+  tbody button {
+    padding-right: 12px;
+    gap: 4px;
+  }
+  th:first-child {
+    padding-left: 16px;
+  }
+  .caseRows article {
+    gap: 16px;
+  }
+  .score {
+    gap: 8px;
+  }
+}
+@media (max-width: 800px) {
+  .bar {
+    gap: 16px;
+  }
+  .wordmark {
+    font-size: 17px;
+  }
+  .wordmark svg {
+    width: 28px;
+  }
+  .mast nav,
+  .scenarios {
+    gap: 20px;
+  }
+  .source span {
+    display: none;
+  }
+  .visit svg {
+    display: none;
+  }
+  .clocks {
+    gap: 6px;
+  }
+  .clocks > svg {
+    width: 32px;
+  }
+  .visit {
+    font-size: 13px;
+  }
+  .slot {
+    gap: 8px;
+  }
+  time {
+    width: 48px;
+  }
+  .track button[aria-current] .stepname {
+    display: none;
+  }
+  .intro {
+    padding-block: 24px 20px;
+  }
+  .scenarios button {
+    font-size: 14px;
+  }
+  .caseRows article {
+    grid-template-columns: 23% 36% 1fr;
+  }
+  .marks i {
+    width: 8px;
+  }
+  .message {
+    gap: 12px;
+  }
+}
+@media (max-width: 680px) {
+  .wrap {
+    width: 93%;
+  }
+  .bar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: 48px 40px;
+    height: auto;
+    gap: 0;
+  }
+  .mast nav {
+    grid-row: 2;
+    grid-column: 1/-1;
+    gap: 26px;
+  }
+  .mast a {
+    font-size: 14px;
+  }
+  .source svg:first-child {
+    display: none;
+  }
+  .intro {
+    gap: 12px;
+    padding: 20px 0 12px;
+  }
+  .intro p {
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  .clocks {
+    display: none;
+  }
+  h1 {
+    font-size: clamp(26px, 6.85vw, 34px);
+  }
+  .scenarios {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    padding: 0 0 12px;
+  }
+  .scenarios button {
+    min-height: 40px;
+    padding-inline: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .scenarios button[aria-pressed='true'] {
+    background: var(--tint);
+  }
+  .scenarios button span {
+    font-size: 11px;
+  }
+  .message {
+    display: block;
+    padding: 12px 16px;
+    min-height: 104px;
+  }
+  .messageLabel {
+    font-size: 13px;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  .messageLabel svg {
+    width: 16px;
+  }
+  .message q {
+    font-size: 19px;
+  }
+  .message.split {
+    gap: 4px 12px;
+    padding: 12px;
+  }
+  .split q {
+    font-size: 16px;
+  }
+  .split b {
+    font-size: 12px;
+  }
+  .pair article {
+    padding: 12px 12px;
+  }
+  .pair h2 {
+    font-size: 14px;
+    min-height: 2.3em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .outcome {
+    font-size: clamp(18px, 4.5vw, 23px);
+    line-height: 1.16;
+    margin: 0 0 12px;
+    gap: 6px;
+    min-height: 2.32em;
+    align-items: center;
+  }
+  .outcome svg {
+    width: 17px;
+    height: 17px;
+  }
+  .outcome.good svg {
+    padding: 2px;
+  }
+  .explain {
+    font-size: 13px;
+    line-height: 1.45;
+    margin-top: 12px;
+    min-height: 5.8em;
+  }
+  .slot {
+    display: block;
+    padding: 8px 0;
+  }
+  time {
+    font-size: 12px;
+    display: block;
+    margin-bottom: 4px;
+    width: auto;
+  }
+  .tickets {
+    gap: 4px;
+  }
+  .empty,
+  .visit {
+    font-size: 13px;
+    padding: 6px 4px;
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+  }
+  .visit {
+    justify-content: center;
+  }
+  .controls {
+    gap: 4px;
+    padding: 8px 12px 12px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+  .track {
+    grid-column: 1/-1;
+    grid-row: 1;
+    gap: 6px;
+  }
+  .track button {
+    min-height: 44px;
+  }
+  .track button[aria-current] .stepname {
+    display: none;
+  }
+  .arrows {
+    gap: 8px;
+  }
+  .play {
+    width: 110px;
+  }
+  summary {
+    font-size: 14px;
+  }
+  .traces {
+    display: block;
+    font-size: 14px;
+  }
+  .traces article + article {
+    margin-top: 24px;
+  }
+  .prose {
+    font-size: 14px;
+  }
+  footer {
+    padding: 16px 0;
+    gap: 4px;
+    font-size: 13px;
+  }
+  .wide {
+    display: none;
+  }
+  .small {
+    display: inline;
+  }
+  .board {
+    border-radius: 12px;
+  }
+  .message {
+    border-radius: 11px 11px 0 0;
+  }
+  th:first-child {
+    width: 30%;
+    padding-left: 10px;
+  }
+  thead th {
+    font-size: 13px;
+    padding-block: 12px;
+  }
+  .marks {
+    display: none;
+  }
+  .score b {
+    font-size: 22px;
+  }
+  .score small {
+    font-size: 14px;
+  }
+  .verdict {
+    font-size: 12px;
+    gap: 4px;
+  }
+  tbody .verdict {
+    display: block;
+    line-height: 1.25;
+  }
+  tbody td {
+    padding: 8px 4px 8px 0;
+  }
+  tbody svg,
+  tbody button svg {
+    display: none;
+  }
+  tbody button {
+    font-size: 13px;
+    min-height: 50px;
+    line-height: 1.25;
+    padding-right: 6px;
+  }
+  tfoot tr > * {
+    font-size: 12px;
+  }
+  .caseInfo {
+    display: block;
+    margin: 20px 0 8px;
+  }
+  .caseInfo h2 {
+    font-size: 19px;
+  }
+  .caseInfo p {
+    font-size: 14px;
+  }
+  .caseRows article {
+    display: block;
+  }
+  .caseRows article > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .caseRows .verdict {
+    margin: 0;
+  }
+  .caseRows h3 {
+    font-size: 14px;
+  }
+  .caseRows q {
+    display: block;
+    margin: 8px 0;
+    font-size: 18px;
+  }
+  .caseRows p {
+    font-size: 13px;
+  }
+}
+@media (max-width: 385px) {
+  .pair article {
+    padding: 12px 8px;
+  }
+  .pair h2 {
+    font-size: 13px;
+  }
+  .outcome {
+    font-size: 17px;
+  }
+  .visit {
+    font-size: 12px;
+  }
+  .explain {
+    font-size: 13px;
+  }
+  .track button[aria-current] .stepname {
+    display: none;
+  }
+  .scenarios button {
+    font-size: 13px;
+  }
+  .scenarios button span {
+    display: none;
+  }
+  th:first-child {
+    width: 28%;
+    padding-left: 8px;
+  }
+  tbody button,
+  thead th,
+  tfoot tr > * {
+    font-size: 12px;
+  }
+  tbody .verdict {
+    font-size: 11.5px;
+  }
+}
+@supports (grid-template-rows: subgrid) {
+  .pair {
+    grid-template-rows: auto auto auto auto;
+  }
+  .pair article {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 4;
+  }
+}
+@media (min-width: 681px) and (max-width: 1060px) {
+  .message {
+    min-height: 86px;
+  }
+  .split q {
+    font-size: 17px;
+  }
+  .explain {
+    min-height: 4.5em;
+  }
+  .intro p {
+    text-wrap: pretty;
+  }
+}
+@media (max-width: 680px) {
+  .split q {
+    font-size: 15px;
+  }
+  .intro p {
+    text-wrap: pretty;
+  }
+  .message {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    justify-content: center;
+  }
+  .message.split {
+    display: grid;
+    align-items: center;
+  }
+  .pair h2 {
+    display: flex;
+    align-items: center;
+  }
+  .track .dot {
+    width: 28px;
+    height: 28px;
+  }
+  .track button {
+    justify-content: center;
+    gap: 6px;
+  }
+  .slot {
+    padding: 6px 0;
+  }
+  .arrows button {
+    width: 48px;
+  }
+}
+@media (max-width: 359px) {
+  .message {
+    min-height: 118px;
+  }
+  .message.split q {
+    font-size: 14px;
+  }
+  .outcome svg {
+    display: none;
+  }
+  .explain {
+    min-height: 7.25em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+@media print {
+  body {
+    background: white;
+  }
+  .bar,
+  .controls,
+  .scenarios button[aria-pressed='false'],
+  footer a,
+  .skip {
+    display: none;
+  }
+  .wrap {
+    width: 100%;
+  }
+  .board,
+  .caseRows article {
+    break-inside: avoid;
+    box-shadow: none;
+  }
+}
 
-      .links {
-        display: flex;
-        align-items: center;
-        gap: 20px;
-        font-size: 14px;
-        font-weight: 600;
-        line-height: 1.3;
-      }
-      .links a {
-        display: inline-flex;
-        align-items: center;
-        min-height: 44px;
-        color: var(--pine);
-        text-underline-offset: 4px;
-        text-decoration-thickness: 1px;
-      }
-      .links a[aria-current] {
-        color: var(--ink);
-        text-decoration-thickness: 2px;
-      }
-      .links a:hover {
-        color: var(--ink);
-        text-decoration-thickness: 2px;
-      }
-      .links a:focus-visible {
-        outline: 3px solid var(--pine);
-        outline-offset: 3px;
-      }
-      .links a:active {
-        opacity: 0.8;
-      }
-      header {
-        padding-bottom: 8px;
-        flex-wrap: wrap;
-        row-gap: 4px;
-      }
-      @media (max-width: 640px) {
-        .links {
-          width: 100%;
-          justify-content: space-between;
-          gap: 4px;
-          font-size: 13px;
-        }
-        header {
-          padding-bottom: 0;
-        }
-      }
-      @media print {
-        .links {
-          display: none;
-        }
-      }
     </style>
   </head>
-  <body>
-    <main>
-      <header>
-        <div class="brand">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="3" y="5" width="18" height="16" rx="3" />
-            <path d="M7 3v4m10-4v4M3 10h18m-13 5 2 2 5-4" /></svg
-          >Scheduling lab
-        </div>
-        <span class="kicker">Fictional case study</span>
-        <nav class="links" aria-label="Scheduling lab">
-          <a href="./index.html" aria-current="page">Walkthrough</a
-          ><a href="./compare.html">Compare policies</a
-          ><a href="https://github.com/egeoztass/scheduling-lab">Source ↗</a>
+  <body class="walkthrough">
+    <a class="skip" href="#content">Skip to example</a>
+    <header class="mast">
+      <div class="wrap bar">
+        <div class="wordmark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="none" aria-hidden="true"><g stroke="#2655cb" stroke-width="3.35" stroke-linecap="round"><path d="M18 3a15 15 0 1 0 15 15"/><path d="M18 9a9 9 0 1 0 9 9"/><path d="M18 18 29 7"/></g></svg> Scheduling Lab</div>
+        <nav aria-label="Examples">
+          <a id="walk" href="./index.html" aria-current="page">Walkthrough</a>
+          <a id="compare" href="./compare.html" >Compare policies</a>
         </nav>
-      </header>
-      <div class="lead row">
+        <a class="source" href="https://github.com/egeoztass/scheduling-lab">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 7l-5 5 5 5m8-10 5 5-5 5M14.5 4l-5 16" /></svg
+          >Source<span> code</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 18 6M6 6h12v12" /></svg>
+        </a>
+      </div>
+    </header>
+    <main class="wrap" id="content">
+      <div class="intro">
         <div>
           <h1>One request, two bookings?</h1>
-          <p>
-            A patient asks to move a follow-up visit from 10:00 AM to 2:00 PM. Explore four
-            possible outcomes of the first booking attempt.
-          </p>
+          <p>A patient wants to move a follow-up from 10 AM to 2 PM. Pick a scenario.</p>
         </div>
-        <div class="change" aria-hidden="true">
-          10 AM <svg viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7" /></svg> 2 PM
-        </div>
+        <div class="clocks" aria-hidden="true"><div><svg viewBox="0 0 72 72"><path d="M36 4v4" stroke-width="1.65" transform="rotate(0 36 36)" opacity="1"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(6 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(12 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(18 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(24 36 36)" opacity="0.44"/><path d="M36 4v4" stroke-width="1.65" transform="rotate(30 36 36)" opacity="1"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(36 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(42 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(48 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(54 36 36)" opacity="0.44"/><path d="M36 4v4" stroke-width="1.65" transform="rotate(60 36 36)" opacity="1"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(66 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(72 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(78 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(84 36 36)" opacity="0.44"/><path d="M36 4v4" stroke-width="1.65" transform="rotate(90 36 36)" opacity="1"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(96 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(102 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(108 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(114 36 36)" opacity="0.44"/><path d="M36 4v4" stroke-width="1.65" transform="rotate(120 36 36)" opacity="1"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(126 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(132 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(138 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(144 36 36)" opacity="0.44"/><path d="M36 4v4" stroke-width="1.65" transform="rotate(150 36 36)" opacity="1"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(156 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(162 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(168 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(174 36 36)" opacity="0.44"/><path d="M36 4v4" stroke-width="1.65" transform="rotate(180 36 36)" opacity="1"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(186 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(192 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(198 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(204 36 36)" opacity="0.44"/><path d="M36 4v4" stroke-width="1.65" transform="rotate(210 36 36)" opacity="1"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(216 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(222 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(228 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(234 36 36)" opacity="0.44"/><path d="M36 4v4" stroke-width="1.65" transform="rotate(240 36 36)" opacity="1"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(246 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(252 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(258 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(264 36 36)" opacity="0.44"/><path d="M36 4v4" stroke-width="1.65" transform="rotate(270 36 36)" opacity="1"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(276 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(282 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(288 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(294 36 36)" opacity="0.44"/><path d="M36 4v4" stroke-width="1.65" transform="rotate(300 36 36)" opacity="1"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(306 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(312 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(318 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(324 36 36)" opacity="0.44"/><path d="M36 4v4" stroke-width="1.65" transform="rotate(330 36 36)" opacity="1"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(336 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(342 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(348 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(354 36 36)" opacity="0.44"/><path stroke-width="3.6" d="M36 36V19" transform="rotate(300 36 36)"/><path stroke-width="2.3" d="M36 39V12"/><circle cx="36" cy="36" r="2.5" fill="currentColor"/></svg><span>10 AM</span></div><svg viewBox="0 0 80 24"><path d="M3 12h70" stroke-dasharray="1 5"/><path d="M67 6l7 6-7 6"/></svg><div><svg viewBox="0 0 72 72"><path d="M36 4v4" stroke-width="1.65" transform="rotate(0 36 36)" opacity="1"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(6 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(12 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(18 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(24 36 36)" opacity="0.44"/><path d="M36 4v4" stroke-width="1.65" transform="rotate(30 36 36)" opacity="1"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(36 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(42 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(48 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(54 36 36)" opacity="0.44"/><path d="M36 4v4" stroke-width="1.65" transform="rotate(60 36 36)" opacity="1"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(66 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(72 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(78 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(84 36 36)" opacity="0.44"/><path d="M36 4v4" stroke-width="1.65" transform="rotate(90 36 36)" opacity="1"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(96 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(102 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(108 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(114 36 36)" opacity="0.44"/><path d="M36 4v4" stroke-width="1.65" transform="rotate(120 36 36)" opacity="1"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(126 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(132 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(138 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(144 36 36)" opacity="0.44"/><path d="M36 4v4" stroke-width="1.65" transform="rotate(150 36 36)" opacity="1"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(156 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(162 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(168 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(174 36 36)" opacity="0.44"/><path d="M36 4v4" stroke-width="1.65" transform="rotate(180 36 36)" opacity="1"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(186 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(192 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(198 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(204 36 36)" opacity="0.44"/><path d="M36 4v4" stroke-width="1.65" transform="rotate(210 36 36)" opacity="1"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(216 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(222 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(228 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(234 36 36)" opacity="0.44"/><path d="M36 4v4" stroke-width="1.65" transform="rotate(240 36 36)" opacity="1"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(246 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(252 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(258 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(264 36 36)" opacity="0.44"/><path d="M36 4v4" stroke-width="1.65" transform="rotate(270 36 36)" opacity="1"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(276 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(282 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(288 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(294 36 36)" opacity="0.44"/><path d="M36 4v4" stroke-width="1.65" transform="rotate(300 36 36)" opacity="1"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(306 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(312 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(318 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(324 36 36)" opacity="0.44"/><path d="M36 4v4" stroke-width="1.65" transform="rotate(330 36 36)" opacity="1"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(336 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(342 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(348 36 36)" opacity="0.44"/><path d="M36 4v1.5" stroke-width="0.75" transform="rotate(354 36 36)" opacity="0.44"/><path stroke-width="3.6" d="M36 36V19" transform="rotate(60 36 36)"/><path stroke-width="2.3" d="M36 39V12"/><circle cx="36" cy="36" r="2.5" fill="currentColor"/></svg><span>2 PM</span></div></div>
       </div>
-      <div class="choices" role="group" aria-label="First booking attempt">
-        <button data-case="lost" aria-pressed="true"><small>01</small>Reply lost</button>
-        <button data-case="missed" aria-pressed="false"><small>02</small>Nothing saved</button>
-        <button data-case="pending" aria-pressed="false"><small>03</small>Still pending</button>
-        <button data-case="taken" aria-pressed="false"><small>04</small>Slot taken</button>
-      </div>
-      <p id="lesson" aria-live="polite"></p>
-      <section id="pair" aria-label="Schedule comparison"></section>
-      <nav aria-label="Walk through the requests" class="stepbar">
-        <button id="restart">From start</button>
-        <div class="row">
-          <button id="prev" aria-label="Previous step">Back</button
-          ><span id="stage" aria-live="polite"></span
-          ><button id="next" aria-label="Next step">Next</button>
-        </div>
-        <button id="end">Result</button>
-      </nav>
-      <section id="trace" aria-label="Step details" aria-live="polite"></section>
-      <details>
-        <summary>What this simulation assumes</summary>
-        <p>
-          This example uses fictional appointments and fixed rules. The schedule may save a request
-          even when its response never reaches the caller. The viewer can inspect the schedule at
-          every step. The care team notes suggest what to check next. The patient sees only what the
-          service has confirmed.
-        </p>
-        <p>
-          The immediate retry uses a new request key. Each distinct request key can create a
-          booking. A repeated key cannot create a second one. The checked path reads the status of
-          the original request. Only a definitive failure permits a retry with that same key. A
-          pending request goes to staff for review.
-        </p>
-        <p>
-          The count includes attempts to create the 2:00 PM booking. It excludes status checks and
-          releasing 10:00 AM, which always succeeds here. A real implementation would also need to
-          handle a failed release, concurrent changes and delayed messages.
-        </p>
-        <p>
-          No real appointment service or AI model is connected. These four cases illustrate
-          scheduling rules in a fictional system.
-        </p>
-      </details>
-      <noscript>Turn on JavaScript to compare these fictional scheduling scenarios.</noscript>
+      <noscript>Enable JavaScript to step through these four fictional appointments.</noscript>
+      <div id="scenarios" class="scenarios" role="group" aria-label="First booking attempt"></div>
+<section class="board" aria-label="Two ways to move the same appointment">
+  <div id="message" class="message"></div>
+  <div id="pair" class="pair"></div>
+  <div class="controls">
+    <button id="play" class="play" type="button"></button>
+    <div id="track" class="track" role="group" aria-label="Jump to a step"></div>
+    <div class="arrows">
+      <button id="prev" type="button" aria-label="Previous step" title="Previous step">
+        <span data-icon="prev"></span>
+      </button>
+      <button id="next" type="button" aria-label="Next step" title="Next step">
+        <span data-icon="next"></span>
+      </button>
+    </div>
+  </div>
+</section>
+<div id="announcer" class="sr" role="status" aria-atomic="true"></div>
+<details class="fold">
+  <summary>
+    <span data-icon="trace"></span>Request history and staff notes<span data-icon="down"></span>
+  </summary>
+  <div id="trace" class="traces"></div>
+</details>
+<details class="fold">
+  <summary>
+    <span data-icon="info"></span>How this simulation works<span data-icon="down"></span>
+  </summary>
+  <div class="prose">
+    <p>
+      The calendar may save a booking even when its reply never arrives. You can see the calendar at
+      every step. The scheduling assistant knows only what it can confirm.
+    </p>
+    <p>
+      Retry uses a fresh request key. Check reads the status of the original key and retries only if
+      the first attempt closed without saving. An open request goes to staff. The fictional calendar
+      recognizes repeated keys, and a closed request cannot take effect later.
+    </p>
+    <p>
+      Releasing the original visit always succeeds here. A real scheduler would also have to handle
+      failed releases, concurrent updates and delayed messages. These deterministic examples use no
+      external booking service or AI model.
+    </p>
+  </div>
+</details>
+
+      <footer>
+        <span>Fictional appointments · No patient data</span>
+        <a id="related" href="./compare.html"
+          >Compare all three policies
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10h15m-6-6 6 6-6 6" /></svg
+        ></a>
+      </footer>
     </main>
     <script>
-      const firstAttempt                                                       = {
-        lost: { status: 'booked', detail: 'The schedule saved 2:00 PM, but the reply was lost.' },
-        missed: {
-          status: 'closed',
-          detail: 'The attempt ended without saving a booking. No reply arrived.',
-        },
-        pending: { status: 'pending', detail: 'The request is still in the queue. It may yet succeed.' },
-        taken: { status: 'taken', detail: 'The schedule declines the request because the slot is full.' },
-      }
 
-      function simulate(scenario          , strategy          )         {
-        // The fictional service deduplicates by key only. A closed attempt can
-        // never commit later and allows a new attempt under the same key.
-        const operations = new Map                ()
-        let writes = 0 // Counts 2:00 PM create requests, including timed-out attempts.
-        let later = 0
-        let original = true
-        function create(key        )                                 {
-          writes++
-          const previous = operations.get(key)
-          if (previous === 'booked' || previous === 'taken') return previous
-          if (previous === 'pending') return 'timeout'
-          const status =
-            writes === 1 ? firstAttempt[scenario].status : scenario === 'pending' ? 'pending' : 'booked'
-          operations.set(key, status)
-          if (status === 'booked') later++
-          if (status === 'taken') return 'taken'
-          return writes === 1 || status === 'pending' ? 'timeout' : 'booked'
-        }
 
-        // The viewer can see the schedule. The caller gets only a reply or a
-        // status read. Patient messages reflect what the caller can confirm.
-        const steps         = []
-        function show(
-          action        ,
-          title        ,
-          detail        ,
-          patient = 'Your move is in progress.',
-        ) {
-          steps.push({ action, title, detail, original, later, patient })
-        }
 
-        show(
-          'Request move',
-          'Move to 2:00 PM',
-          'The patient asks to move today’s 10:00 AM appointment to 2:00 PM.',
-        )
-        const first = create('move')
-        if (first === 'taken') {
-          show('Request 2:00 PM', '2:00 PM is taken', firstAttempt[scenario].detail)
-          show(
-            'Keep original',
-            '10:00 AM stays booked',
-            'The request was declined. No retry is needed.',
-            '2:00 PM is full. You’re still booked for 10:00 AM.',
-          )
-          return { steps, outcome: 'unchanged', writes }
-        }
 
-        show('Request 2:00 PM', 'No reply arrives', firstAttempt[scenario].detail)
-        if (strategy === 'staff') {
-          show(
-            'Staff review',
-            'Request sent to staff',
-            'Staff receive the timed-out request without a status lookup.',
-            '10:00 AM is still booked. Staff will check your request.',
-          )
-          return { steps, outcome: 'review', writes }
-        }
-        let confirmed = false
-        if (strategy === 'blind') {
-          confirmed = create('fresh') === 'booked'
-          show(
-            'Retry',
-            'Retry without checking',
-            !confirmed
-              ? 'A second request joins the queue. Again there is no reply.'
-              : later > 1
-                ? 'The retry uses a new key and creates a second 2:00 PM booking.'
-                : 'The retry uses a new key and creates the only 2:00 PM booking.',
-          )
-        } else {
-          const status = operations.get('move')
-          if (status === 'booked') {
-            confirmed = true
-            show(
-              'Check status',
-              '2:00 PM is already booked',
-              'The schedule confirms the first request succeeded. No retry is needed.',
-            )
-          } else if (status === 'closed') {
-            show(
-              'Check status',
-              'No booking was saved',
-              'The schedule confirms the first attempt ended and cannot take effect later.',
-            )
-            confirmed = create('move') === 'booked'
-            show(
-              'Retry once',
-              'Reuse the same key',
-              'The schedule accepts 2:00 PM and allows only one booking for this key.',
-            )
-          } else {
-            show(
-              'Check status',
-              'The request is still open',
-              'The first request could still book 2:00 PM, so no retry is sent.',
-            )
-          }
-        }
 
-        if (!confirmed) {
-          show(
-            'Staff review',
-            'Keep 10:00 AM for now',
-            'Staff receive the unresolved move for review.',
-            '10:00 AM is still booked. Staff will check your request.',
-          )
-          return { steps, outcome: 'review', writes }
-        }
 
-        // Releasing the original always succeeds in this example.
-        original = false
-        show(
-          'Release 10:00 AM',
-          '10:00 AM is released',
-          later > 1
-            ? 'The patient sees one time, but two 2:00 PM bookings remain.'
-            : 'One confirmed 2:00 PM booking remains.',
-          'Your appointment is at 2:00 PM.',
-        )
-        return { steps, outcome: later > 1 ? 'duplicate' : 'moved', writes }
-      }
 
-      const el = (id) => document.getElementById(id)
-      const lessons = {
-        lost: 'The first request succeeded. Both messages sound right, but retrying with a new key leaves two bookings on the calendar.',
-        missed:
-          'The first attempt ended without a booking. Once that is confirmed, a retry can move the visit.',
-        pending:
-          'The original request could still go through. Keep 10:00 AM and ask staff to check before trying again.',
-        taken: 'A clear rejection needs no retry. Keep 10:00 AM and offer a different time.',
+
+
+
+
+
+
+
+
+
+
+const firstAttempt                                                       = {
+  lost: { status: 'booked', detail: 'The schedule saved 2:00 PM, but the reply was lost.' },
+  missed: {
+    status: 'closed',
+    detail: 'The attempt ended without saving a booking. No reply arrived.',
+  },
+  pending: { status: 'pending', detail: 'The request is still in the queue. It may yet succeed.' },
+  taken: { status: 'taken', detail: 'The schedule declines the request because the slot is full.' },
+}
+
+function simulate(scenario          , strategy          )         {
+  // The fictional service deduplicates by key only. A closed attempt can
+  // never commit later and allows a new attempt under the same key.
+  const operations = new Map                ()
+  let writes = 0 // Counts 2:00 PM create requests, including timed-out attempts.
+  let later = 0
+  let original = true
+  function create(key        )                                 {
+    writes++
+    const previous = operations.get(key)
+    if (previous === 'booked' || previous === 'taken') return previous
+    if (previous === 'pending') return 'timeout'
+    const status =
+      writes === 1 ? firstAttempt[scenario].status : scenario === 'pending' ? 'pending' : 'booked'
+    operations.set(key, status)
+    if (status === 'booked') later++
+    if (status === 'taken') return 'taken'
+    return writes === 1 || status === 'pending' ? 'timeout' : 'booked'
+  }
+
+  // The viewer can see the schedule. The caller gets only a reply or a
+  // status read. Patient messages reflect what the caller can confirm.
+  const steps         = []
+  function show(
+    action        ,
+    title        ,
+    detail        ,
+    patient = 'Your move is in progress.',
+  ) {
+    steps.push({ action, title, detail, original, later, patient })
+  }
+
+  show(
+    'Request move',
+    'Move to 2:00 PM',
+    'The patient asks to move today’s 10:00 AM appointment to 2:00 PM.',
+  )
+  const first = create('move')
+  if (first === 'taken') {
+    show('Request 2:00 PM', '2:00 PM is taken', firstAttempt[scenario].detail)
+    show(
+      'Keep original',
+      '10:00 AM stays booked',
+      'The request was declined. No retry is needed.',
+      '2:00 PM is full. You’re still booked for 10:00 AM.',
+    )
+    return { steps, outcome: 'unchanged', writes }
+  }
+
+  show('Request 2:00 PM', 'No reply arrives', firstAttempt[scenario].detail)
+  if (strategy === 'staff') {
+    show(
+      'Staff review',
+      'Request sent to staff',
+      'Staff receive the timed-out request without a status lookup.',
+      '10:00 AM is still booked. Staff will check your request.',
+    )
+    return { steps, outcome: 'review', writes }
+  }
+  let confirmed = false
+  if (strategy === 'blind') {
+    confirmed = create('fresh') === 'booked'
+    show(
+      'Retry',
+      'Retry without checking',
+      !confirmed
+        ? 'A second request joins the queue. Again there is no reply.'
+        : later > 1
+          ? 'The retry uses a new key and creates a second 2:00 PM booking.'
+          : 'The retry uses a new key and creates the only 2:00 PM booking.',
+    )
+  } else {
+    const status = operations.get('move')
+    if (status === 'booked') {
+      confirmed = true
+      show(
+        'Check status',
+        '2:00 PM is already booked',
+        'The schedule confirms the first request succeeded. No retry is needed.',
+      )
+    } else if (status === 'closed') {
+      show(
+        'Check status',
+        'No booking was saved',
+        'The schedule confirms the first attempt ended and cannot take effect later.',
+      )
+      confirmed = create('move') === 'booked'
+      show(
+        'Retry once',
+        'Reuse the same key',
+        'The schedule accepts 2:00 PM and allows only one booking for this key.',
+      )
+    } else {
+      show(
+        'Check status',
+        'The request is still open',
+        'The first request could still book 2:00 PM, so no retry is sent.',
+      )
+    }
+  }
+
+  if (!confirmed) {
+    show(
+      'Staff review',
+      'Keep 10:00 AM for now',
+      'Staff receive the unresolved move for review.',
+      '10:00 AM is still booked. Staff will check your request.',
+    )
+    return { steps, outcome: 'review', writes }
+  }
+
+  // Releasing the original always succeeds in this example.
+  original = false
+  show(
+    'Release 10:00 AM',
+    '10:00 AM is released',
+    later > 1
+      ? 'The patient sees one time, but two 2:00 PM bookings remain.'
+      : 'One confirmed 2:00 PM booking remains.',
+    'Your appointment is at 2:00 PM.',
+  )
+  return { steps, outcome: later > 1 ? 'duplicate' : 'moved', writes }
+}
+
+
+const evaluationCases = [
+  [
+    'lost',
+    'Reply lost',
+    'The calendar saved 2 PM, but the reply was lost.',
+    'Finish the move with one 2 PM booking and no open staff request.',
+  ],
+  [
+    'missed',
+    'Nothing saved',
+    'The first attempt closed without a booking. The caller saw a timeout.',
+    'Complete the move once. In this example, the slot is still available.',
+  ],
+  [
+    'pending',
+    'Still pending',
+    'The first request could still book 2 PM.',
+    'Keep 10 AM, tell the patient, ask staff to check and avoid a second live request.',
+  ],
+  [
+    'taken',
+    'Slot taken',
+    'The calendar explicitly declined the move because 2 PM is full.',
+    'Keep 10 AM and tell the patient. There is no reason to retry or involve staff.',
+  ],
+]
+
+const policies = [
+  ['blind', 'Retry', 'Retry with a new key'],
+  ['staff', 'Staff', 'Defer on timeout'],
+  ['checked', 'Check', 'Check status first'],
+]
+
+// Judge the appointment, the message and the outstanding work independently of the policy name.
+function assess(
+  scenario                                     ,
+  run                             ,
+) {
+  const last = run.steps.at(-1)
+  const reviews = run.steps.filter((s) => s.action === 'Staff review').length
+  const reads = run.steps.filter((s) => s.action === 'Check status').length
+  const originalOnly = last.original && last.later === 0
+  const issue = (() => {
+    // A correct final screen cannot undo an earlier promise or a released slot.
+    for (const step of run.steps.slice(0, -1)) {
+      if (step.patient !== 'Your move is in progress.') return 'Early message'
+      if (!step.original) return 'Early release'
+    }
+    if (last.later > 1) return 'Duplicate'
+    if (run.writes === 0) return 'No request'
+    if (scenario === 'pending' || scenario === 'taken') {
+      if (run.writes > 1) return 'Extra request'
+      if (!originalOnly) return 'Wrong time'
+      if (scenario === 'taken') {
+        if (reviews) return 'Extra review'
+        return last.patient === '2:00 PM is full. You’re still booked for 10:00 AM.'
+          ? ''
+          : 'Wrong message'
       }
-      const outcomes = {
-        duplicate: 'Two bookings at the same time',
-        moved: 'One confirmed appointment',
-        review: 'Needs staff review',
-        unchanged: 'Original time kept',
-      }
-      const strategies = ['Retry with a new key', 'Check status first']
-      let scenario = 'lost',
-        index = 0,
-        last = 0,
-        paths = []
-      function selectCase(name) {
-        scenario = name
-        paths = ['blind', 'checked'].map((method) => simulate(name, method))
-        last = Math.max(...paths.map((p) => p.steps.length)) - 1
-        document
-          .querySelectorAll('[data-case]')
-          .forEach((b) => b.setAttribute('aria-pressed', b.dataset.case === name))
-        draw(last)
-      }
-      function msg(p, s, i, k) {
-        if (!i) return '10:00 AM is booked. The patient would like a later visit.'
-        if (i < p.steps.length - 1) {
-          if (s.action === 'Check status' && s.later === 1)
-            return 'The new booking is confirmed. Release the original time.'
-          if (s.action === 'Check status' && scenario === 'pending')
-            return 'Keep 10:00 AM. Send the pending change for review.'
-          if (s.action === 'Check status') return 'The first attempt is closed. Retry using the same key.'
-          if (s.action === 'Request 2:00 PM')
-            return scenario === 'taken'
-              ? '2:00 PM is full. Keep the current appointment.'
-              : 'No reply yet. The new time is unconfirmed.'
-          return s.later
-            ? 'The service confirmed a booking. Release 10:00 AM.'
-            : 'No reply to the retry. Keep the original appointment.'
-        }
-        if (p.outcome === 'review')
-          return k
-            ? 'Check the pending request before changing the schedule.'
-            : 'Check both pending requests. Either could still go through.'
-        if (p.outcome === 'duplicate') return 'Check for duplicate records before sending reminders.'
-        return p.outcome === 'moved'
-          ? 'The follow-up is set for 2:00 PM.'
-          : 'Offer another time. Keep 10:00 AM until a change is confirmed.'
-      }
-      function slot(label, count, empty) {
-        const body =
-          count === 0
-            ? '<span class="vacant">' + empty + '</span>'
-            : count === 1
-              ? '<span class="ticket">Follow-up</span>'
-              : '<span class="ticket warn">Visit 1</span><span class="ticket warn">Visit 2</span>'
-        return (
-          '<div class="slot"><time datetime="' +
-          (label === '10:00 AM' ? '10:00' : '14:00') +
-          '">' +
-          label +
-          '</time><div class="tickets">' +
-          body +
-          '</div></div>'
-        )
-      }
-      function draw(i) {
-        index = Math.max(0, Math.min(i, last))
-        el('lesson').textContent =
-          index === last
-            ? lessons[scenario]
-            : index === 0
-              ? 'Both paths start with one confirmed appointment. Step forward to see how each handles the change.'
-              : 'You can see the calendar. The patient message reflects what the scheduling assistant knows so far.'
-        el('stage').textContent = index + 1 + ' / ' + (last + 1)
-        el('prev').disabled = el('restart').disabled = index === 0
-        el('end').disabled = el('next').disabled = index === last
-        const cards = [],
-          events = []
-        paths.forEach((p, k) => {
-          const end = p.steps.length - 1,
-            s = p.steps[Math.min(index, end)],
-            done = index >= end
-          const count = p.steps
-            .slice(0, index + 1)
-            .filter((v) => ['Request 2:00 PM', 'Retry', 'Retry once'].includes(v.action)).length
-          const bad = done && p.outcome === 'duplicate',
-            needs = !done || p.outcome === 'review'
-          const icon = bad
-            ? '<path d="M12 7v6m0 3v1"/>'
-            : needs
-              ? '<path d="M12 6v6l4 2"/>'
-              : '<path d="m7 12 3 3 7-7"/>'
-          const status = done ? outcomes[p.outcome] : s.title
-          cards.push(
-            '<article><div class="row top"><h2>' +
-              strategies[k] +
-              '</h2><span class="counter">' +
-              count +
-              ' attempt' +
-              (count === 1 ? '' : 's') +
-              '</span></div>' +
-              '<div class="outcome ' +
-              (bad ? 'warn' : '') +
-              '"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/>' +
-              icon +
-              '</svg>' +
-              status +
-              '</div>' +
-              slot('10:00 AM', Number(s.original), 'Released') +
-              slot('2:00 PM', s.later, index > 0 && scenario === 'taken' ? 'Unavailable' : 'No booking') +
-              '<dl><dt>Patient message</dt><dd class="quote">“' +
-              s.patient +
-              '”</dd><dt>Care team</dt><dd>' +
-              msg(p, s, index, k) +
-              '</dd></dl></article>',
-          )
-          events.push(
-            '<div class="event"><span class="mini">' +
-              strategies[k] +
-              '</span><strong>' +
-              (index > end ? 'Complete' : s.action) +
-              '</strong><p>' +
-              s.detail +
-              '</p></div>',
-          )
-        })
-        el('pair').innerHTML = cards.join('')
-        el('trace').innerHTML = events.join('')
-      }
-      document
-        .querySelectorAll('[data-case]')
-        .forEach((button) => button.addEventListener('click', () => selectCase(button.dataset.case)))
-      el('restart').onclick = () => draw(0)
-      el('end').onclick = () => draw(last)
-      el('prev').onclick = () => draw(index - 1)
-      el('next').onclick = () => draw(index + 1)
-      selectCase('lost')
+      if (reviews !== 1) return 'No follow-up'
+      return last.patient === '10:00 AM is still booked. Staff will check your request.'
+        ? ''
+        : 'Wrong message'
+    }
+    if (reviews) return 'Extra review'
+    if (last.original || last.later !== 1) return 'Wrong booking'
+    if (scenario === 'missed' && run.writes < 2) return 'No retry'
+    return last.patient === 'Your appointment is at 2:00 PM.' ? '' : 'Wrong message'
+  })()
+  return { pass: !issue, issue, reads, reviews, creates: run.writes, last }
+}
+
+function comparePolicies() {
+  return policies.map(([policy, label, title]) => {
+    const results = evaluationCases.map(([scenario]) =>
+      assess(scenario, simulate(scenario, policy)),
+    )
+    return {
+      policy,
+      label,
+      title,
+      results,
+      passed: results.filter((r) => r.pass).length,
+      reads: results.reduce((n, r) => n + r.reads, 0),
+      reviews: results.reduce((n, r) => n + r.reviews, 0),
+      creates: results.reduce((n, r) => n + r.creates, 0),
+    }
+  })
+}
+
+const el = (id) => document.getElementById(id)
+const symbols = {
+  arrow: 'M4 12h16m-6-6 6 6-6 6',
+  message:
+    'M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm3 5h8m-8 4h5',
+  check: 'M4 12l5 5L20 6',
+  warn: 'M12 7v6m0 3v.4M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',
+  clock: 'M12 6v6l4 2m6-2a10 10 0 1 1-20 0 10 10 0 0 1 20 0',
+  prev: 'M15 5l-7 7 7 7',
+  next: 'M9 5l7 7-7 7',
+  down: 'M5 9l7 7 7-7',
+  replay: 'M4 4v6h6M4.5 10a8.5 8.5 0 1 1 .8 7',
+  play: 'M6 4l13 8-13 8Z',
+  pause: 'M8 5v14M16 5v14',
+  trace: 'M9 5h12M9 12h12M9 19h12M3 5h1m-1 7h1m-1 7h1',
+  info: 'M12 11v6m0-10v.3M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',
+  calendar:
+    'M3 9h18M7 3v4M17 3v4M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2M8 14h3',
+}
+const icon = (name) =>
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + symbols[name] + '"/></svg>'
+function startCases(choose) {
+  const readCase = () => evaluationCases.findIndex(([key]) => location.hash === '#' + key)
+  window.addEventListener('hashchange', () => {
+    const next = readCase()
+    if (next >= 0 || !location.hash) choose(Math.max(0, next))
+  })
+  choose(Math.max(0, readCase()))
+}
+function linkCase(i) {
+  const hash = '#' + evaluationCases[i][0]
+  if (location.hash !== hash && (location.hash || i !== 0)) {
+    // The selected case stays shareable. Some local file viewers restrict history changes.
+    try {
+      history.replaceState(null, '', hash)
+    } catch {
+      /* The cross-page links still work offline. */
+    }
+  }
+  for (const link of [el('related'), document.querySelector('.mast nav a:not([aria-current])')]) {
+    link.hash = hash
+  }
+}
+document.querySelectorAll('[data-icon]').forEach((node) => {
+  node.innerHTML = icon(node.dataset.icon)
+})
+const caseNumbers = ['01', '02', '03', '04']
+
+const names = ['Retry with a new key', 'Check status first']
+const stages = {
+  lost: ['Request', 'No reply', 'Recovery', 'Result'],
+  missed: ['Request', 'No reply', 'Recovery', 'Retry', 'Result'],
+  pending: ['Request', 'No reply', 'Recovery', 'Review'],
+  taken: ['Request', 'Slot taken', 'Result'],
+}
+const reasons = {
+  lost: [
+    'After the reply was lost, retrying with a new key created a duplicate.',
+    'The calendar had saved 2 PM. One check confirmed it.',
+  ],
+  missed: [
+    'The first attempt had already closed, so the retry worked.',
+    'The first attempt closed. Reusing its key booked 2 PM.',
+  ],
+  pending: [
+    'Either request could still book 2 PM. Staff must check both.',
+    'Staff can check the pending request. No retry was sent.',
+  ],
+  taken: [
+    'The slot was full. The original visit stays booked.',
+    'The calendar declined the change. No status check was needed.',
+  ],
+}
+const choices = evaluationCases.map(([, label], i) => {
+  const b = document.createElement('button')
+  b.type = 'button'
+  b.innerHTML = '<span>' + caseNumbers[i] + '</span>' + label
+  b.setAttribute('aria-controls', 'pair')
+  b.addEventListener('click', () => choose(i))
+  el('scenarios').append(b)
+  return b
+})
+let key,
+  runs,
+  titles,
+  current = 0,
+  timer = null
+function choose(i) {
+  pause()
+  key = evaluationCases[i][0]
+  titles = stages[key]
+  runs = ['blind', 'checked'].map((policy) => simulate(key, policy))
+  choices.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)))
+  linkCase(i)
+  el('track').replaceChildren(
+    ...titles.map((title, index) => {
+      const b = document.createElement('button')
+      b.type = 'button'
+      b.title = title
+      b.setAttribute('aria-label', 'Step ' + (index + 1) + ' of ' + titles.length + ', ' + title)
+      b.innerHTML =
+        '<span class="dot">' + (index + 1) + '</span><span class="stepname">' + title + '</span>'
+      b.addEventListener('click', () => seek(index))
+      return b
+    }),
+  )
+  draw(titles.length - 1)
+}
+function visitBlock(time, count, empty) {
+  const slot = (label, cls = '') =>
+    '<span class="visit ' + cls + '">' + icon('calendar') + label + '</span>'
+  return (
+    '<div class="slot"><time datetime="' +
+    (time === 10 ? '10:00' : '14:00') +
+    '">' +
+    time +
+    (time === 10 ? ' AM' : ' PM') +
+    '</time><div class="tickets">' +
+    (count === 0
+      ? '<span class="empty">' + empty + '</span>'
+      : count === 1
+        ? slot('Follow-up')
+        : slot('Visit 1', 'double') + slot('Visit 2', 'double')) +
+    '</div></div>'
+  )
+}
+function status(run, done, s) {
+  if (!done) {
+    if (!current) return ['Original visit', 'neutral']
+    if (key === 'taken') return ['Slot full', 'neutral']
+    if (s.later > 1) return ['2 bookings', 'bad']
+    if (s.action === 'Check status' && key === 'missed') return ['No booking yet', 'neutral']
+    if (
+      s.action === 'Retry once' ||
+      (s.action === 'Check status' && key === 'lost') ||
+      (s.action === 'Retry' && key !== 'pending')
+    )
+      return ['2 PM confirmed', 'neutral']
+    return [current === 1 ? 'No reply' : 'Still pending', 'neutral']
+  }
+  if (run.outcome === 'duplicate') return ['2 bookings', 'bad']
+  if (run.outcome === 'review')
+    return [
+      run.writes === 1 ? '1 pending request' : '2 pending requests',
+      run.writes === 1 ? 'neutral' : 'bad',
+    ]
+  if (run.outcome === 'unchanged') return ['10 AM kept', 'good']
+  return ['1 booking', 'good']
+}
+function staffNote(run) {
+  if (run.outcome === 'review')
+    return run.writes === 1
+      ? 'Check the pending change before moving the visit.'
+      : 'Review both pending requests before changing the schedule.'
+  if (run.outcome === 'unchanged') return 'Keep 10 AM and offer a different time.'
+  if (run.outcome === 'duplicate') return 'Check for duplicate records before sending reminders.'
+  return 'The calendar shows one visit at 2 PM.'
+}
+function draw(step) {
+  current = step
+  const final = step === titles.length - 1
+  if (final) pause()
+  const view = runs.map((run, i) => {
+    const s = run.steps[Math.min(step, run.steps.length - 1)]
+    const done = step >= run.steps.length - 1
+    const [heading, tone] = status(run, done, s)
+    const text = done ? reasons[key][i] : s.detail
+    const book =
+      visitBlock(10, Number(s.original), 'Released') +
+      visitBlock(2, s.later, key === 'taken' && step > 0 ? 'Unavailable' : 'No booking')
+    const title = names[i]
+    const calendar =
+      (s.original ? '10 AM kept. ' : '10 AM released. ') +
+      ['No 2 PM booking.', 'One 2 PM booking.', 'Two 2 PM bookings.'][s.later]
+    const result =
+      '<div class="outcome ' +
+      tone +
+      '">' +
+      icon(tone === 'bad' ? 'warn' : tone === 'good' ? 'check' : 'clock') +
+      heading +
+      '</div>'
+    const column =
+      '<article><h2>' +
+      title +
+      '</h2>' +
+      result +
+      '<div class="schedule">' +
+      book +
+      '</div><p class="explain">' +
+      text +
+      '</p></article>'
+    const history = run.steps
+      .slice(0, step + 1)
+      .map((event) => '<li><b>' + event.action + '</b><p>' + event.detail + '</p></li>')
+      .join('')
+    const note = done ? '<p><strong>Staff</strong> · ' + staffNote(run) + '</p>' : ''
+    return {
+      column,
+      patient: s.patient,
+      notice: title + ' · ' + heading + '. ' + calendar,
+      trace: '<article><h3>' + title + '</h3><ol>' + history + '</ol>' + note + '</article>',
+    }
+  })
+  const same = view[0].patient === view[1].patient
+  const quotes = same
+    ? '<q>' + view[0].patient + '</q>'
+    : view.map((v, i) => '<div><b>' + names[i] + '</b><q>' + v.patient + '</q></div>').join('')
+  el('message').classList.toggle('split', !same)
+  el('message').innerHTML =
+    (same
+      ? '<span class="messageLabel">' + icon('message') + 'Patient message</span>'
+      : '<span class="sr">Patient messages</span>') + quotes
+  el('pair').innerHTML = view.map((v) => v.column).join('')
+  el('trace').innerHTML = view.map((v) => v.trace).join('')
+  el('prev').disabled = step === 0
+  el('next').disabled = final
+  Array.from(el('track').children).forEach((b, i) => {
+    if (i === step) b.setAttribute('aria-current', 'step')
+    else b.removeAttribute('aria-current')
+    b.classList.toggle('past', i < step)
+  })
+  const action = timer ? 'Pause' : final ? 'Replay' : 'Play'
+  el('play').innerHTML = icon(action.toLowerCase()) + action
+  el('announcer').textContent =
+    titles[step] +
+    '. ' +
+    (same ? view[0].patient + ' ' : '') +
+    view.map((v) => v.notice + (same ? '' : ' ' + v.patient)).join(' ')
+}
+function pause() {
+  if (timer !== null) clearInterval(timer)
+  timer = null
+}
+function seek(i) {
+  pause()
+  draw(i)
+}
+el('prev').onclick = () => seek(current - 1)
+el('next').onclick = () => seek(current + 1)
+el('play').onclick = () => {
+  if (timer !== null) {
+    seek(current)
+    return
+  }
+  timer = setInterval(() => draw(current + 1), 2600)
+  draw(current === titles.length - 1 ? 0 : current)
+}
+window.addEventListener('pagehide', () => {
+  if (timer) seek(current)
+})
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && timer) seek(current)
+})
+startCases(choose)
+
     </script>
   </body>
 </html>

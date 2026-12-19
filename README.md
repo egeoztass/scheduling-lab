@@ -4,7 +4,7 @@ A patient asks to move a visit from 10 AM to 2 PM. The calendar saves the change
 
 **[Walk through a request](https://egeoztass.github.io/scheduling-lab/)** · **[Compare three recovery policies](https://egeoztass.github.io/scheduling-lab/compare.html)**
 
-In the walkthrough, select **Reply lost** and **From start**, then step through the two paths. In the comparison, select **Still pending** to see why checking the final message alone can miss a second live request.
+In the walkthrough, select **Reply lost** and **Replay**. Pause or jump to any step to inspect the two calendars. Expand **Request history and staff notes** for the event sequence. In the comparison, select **Still pending** to see why checking the final message alone can miss a second live request. The pages remember the selected case when you switch between them.
 
 ## What counts as success?
 

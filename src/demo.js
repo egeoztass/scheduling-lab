@@ -1,143 +1,206 @@
-const el = (id) => document.getElementById(id)
-const lessons = {
-  lost: 'The first request succeeded. Both messages sound right, but retrying with a new key leaves two bookings on the calendar.',
-  missed:
-    'The first attempt ended without a booking. Once that is confirmed, a retry can move the visit.',
-  pending:
-    'The original request could still go through. Keep 10:00 AM and ask staff to check before trying again.',
-  taken: 'A clear rejection needs no retry. Keep 10:00 AM and offer a different time.',
+const names = ['Retry with a new key', 'Check status first']
+const stages = {
+  lost: ['Request', 'No reply', 'Recovery', 'Result'],
+  missed: ['Request', 'No reply', 'Recovery', 'Retry', 'Result'],
+  pending: ['Request', 'No reply', 'Recovery', 'Review'],
+  taken: ['Request', 'Slot taken', 'Result'],
 }
-const outcomes = {
-  duplicate: 'Two bookings at the same time',
-  moved: 'One confirmed appointment',
-  review: 'Needs staff review',
-  unchanged: 'Original time kept',
+const reasons = {
+  lost: [
+    'After the reply was lost, retrying with a new key created a duplicate.',
+    'The calendar had saved 2 PM. One check confirmed it.',
+  ],
+  missed: [
+    'The first attempt had already closed, so the retry worked.',
+    'The first attempt closed. Reusing its key booked 2 PM.',
+  ],
+  pending: [
+    'Either request could still book 2 PM. Staff must check both.',
+    'Staff can check the pending request. No retry was sent.',
+  ],
+  taken: [
+    'The slot was full. The original visit stays booked.',
+    'The calendar declined the change. No status check was needed.',
+  ],
 }
-const strategies = ['Retry with a new key', 'Check status first']
-let scenario = 'lost',
-  index = 0,
-  last = 0,
-  paths = []
-function selectCase(name) {
-  scenario = name
-  paths = ['blind', 'checked'].map((method) => simulate(name, method))
-  last = Math.max(...paths.map((p) => p.steps.length)) - 1
-  document
-    .querySelectorAll('[data-case]')
-    .forEach((b) => b.setAttribute('aria-pressed', b.dataset.case === name))
-  draw(last)
+const choices = evaluationCases.map(([, label], i) => {
+  const b = document.createElement('button')
+  b.type = 'button'
+  b.innerHTML = '<span>' + caseNumbers[i] + '</span>' + label
+  b.setAttribute('aria-controls', 'pair')
+  b.addEventListener('click', () => choose(i))
+  el('scenarios').append(b)
+  return b
+})
+let key,
+  runs,
+  titles,
+  current = 0,
+  timer = null
+function choose(i) {
+  pause()
+  key = evaluationCases[i][0]
+  titles = stages[key]
+  runs = ['blind', 'checked'].map((policy) => simulate(key, policy))
+  choices.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)))
+  linkCase(i)
+  el('track').replaceChildren(
+    ...titles.map((title, index) => {
+      const b = document.createElement('button')
+      b.type = 'button'
+      b.title = title
+      b.setAttribute('aria-label', 'Step ' + (index + 1) + ' of ' + titles.length + ', ' + title)
+      b.innerHTML =
+        '<span class="dot">' + (index + 1) + '</span><span class="stepname">' + title + '</span>'
+      b.addEventListener('click', () => seek(index))
+      return b
+    }),
+  )
+  draw(titles.length - 1)
 }
-function msg(p, s, i, k) {
-  if (!i) return '10:00 AM is booked. The patient would like a later visit.'
-  if (i < p.steps.length - 1) {
-    if (s.action === 'Check status' && s.later === 1)
-      return 'The new booking is confirmed. Release the original time.'
-    if (s.action === 'Check status' && scenario === 'pending')
-      return 'Keep 10:00 AM. Send the pending change for review.'
-    if (s.action === 'Check status') return 'The first attempt is closed. Retry using the same key.'
-    if (s.action === 'Request 2:00 PM')
-      return scenario === 'taken'
-        ? '2:00 PM is full. Keep the current appointment.'
-        : 'No reply yet. The new time is unconfirmed.'
-    return s.later
-      ? 'The service confirmed a booking. Release 10:00 AM.'
-      : 'No reply to the retry. Keep the original appointment.'
-  }
-  if (p.outcome === 'review')
-    return k
-      ? 'Check the pending request before changing the schedule.'
-      : 'Check both pending requests. Either could still go through.'
-  if (p.outcome === 'duplicate') return 'Check for duplicate records before sending reminders.'
-  return p.outcome === 'moved'
-    ? 'The follow-up is set for 2:00 PM.'
-    : 'Offer another time. Keep 10:00 AM until a change is confirmed.'
-}
-function slot(label, count, empty) {
-  const body =
-    count === 0
-      ? '<span class="vacant">' + empty + '</span>'
-      : count === 1
-        ? '<span class="ticket">Follow-up</span>'
-        : '<span class="ticket warn">Visit 1</span><span class="ticket warn">Visit 2</span>'
+function visitBlock(time, count, empty) {
+  const slot = (label, cls = '') =>
+    '<span class="visit ' + cls + '">' + icon('calendar') + label + '</span>'
   return (
     '<div class="slot"><time datetime="' +
-    (label === '10:00 AM' ? '10:00' : '14:00') +
+    (time === 10 ? '10:00' : '14:00') +
     '">' +
-    label +
+    time +
+    (time === 10 ? ' AM' : ' PM') +
     '</time><div class="tickets">' +
-    body +
+    (count === 0
+      ? '<span class="empty">' + empty + '</span>'
+      : count === 1
+        ? slot('Follow-up')
+        : slot('Visit 1', 'double') + slot('Visit 2', 'double')) +
     '</div></div>'
   )
 }
-function draw(i) {
-  index = Math.max(0, Math.min(i, last))
-  el('lesson').textContent =
-    index === last
-      ? lessons[scenario]
-      : index === 0
-        ? 'Both paths start with one confirmed appointment. Step forward to see how each handles the change.'
-        : 'You can see the calendar. The patient message reflects what the scheduling assistant knows so far.'
-  el('stage').textContent = index + 1 + ' / ' + (last + 1)
-  el('prev').disabled = el('restart').disabled = index === 0
-  el('end').disabled = el('next').disabled = index === last
-  const cards = [],
-    events = []
-  paths.forEach((p, k) => {
-    const end = p.steps.length - 1,
-      s = p.steps[Math.min(index, end)],
-      done = index >= end
-    const count = p.steps
-      .slice(0, index + 1)
-      .filter((v) => ['Request 2:00 PM', 'Retry', 'Retry once'].includes(v.action)).length
-    const bad = done && p.outcome === 'duplicate',
-      needs = !done || p.outcome === 'review'
-    const icon = bad
-      ? '<path d="M12 7v6m0 3v1"/>'
-      : needs
-        ? '<path d="M12 6v6l4 2"/>'
-        : '<path d="m7 12 3 3 7-7"/>'
-    const status = done ? outcomes[p.outcome] : s.title
-    cards.push(
-      '<article><div class="row top"><h2>' +
-        strategies[k] +
-        '</h2><span class="counter">' +
-        count +
-        ' attempt' +
-        (count === 1 ? '' : 's') +
-        '</span></div>' +
-        '<div class="outcome ' +
-        (bad ? 'warn' : '') +
-        '"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/>' +
-        icon +
-        '</svg>' +
-        status +
-        '</div>' +
-        slot('10:00 AM', Number(s.original), 'Released') +
-        slot('2:00 PM', s.later, index > 0 && scenario === 'taken' ? 'Unavailable' : 'No booking') +
-        '<dl><dt>Patient message</dt><dd class="quote">“' +
-        s.patient +
-        '”</dd><dt>Care team</dt><dd>' +
-        msg(p, s, index, k) +
-        '</dd></dl></article>',
+function status(run, done, s) {
+  if (!done) {
+    if (!current) return ['Original visit', 'neutral']
+    if (key === 'taken') return ['Slot full', 'neutral']
+    if (s.later > 1) return ['2 bookings', 'bad']
+    if (s.action === 'Check status' && key === 'missed') return ['No booking yet', 'neutral']
+    if (
+      s.action === 'Retry once' ||
+      (s.action === 'Check status' && key === 'lost') ||
+      (s.action === 'Retry' && key !== 'pending')
     )
-    events.push(
-      '<div class="event"><span class="mini">' +
-        strategies[k] +
-        '</span><strong>' +
-        (index > end ? 'Complete' : s.action) +
-        '</strong><p>' +
-        s.detail +
-        '</p></div>',
-    )
-  })
-  el('pair').innerHTML = cards.join('')
-  el('trace').innerHTML = events.join('')
+      return ['2 PM confirmed', 'neutral']
+    return [current === 1 ? 'No reply' : 'Still pending', 'neutral']
+  }
+  if (run.outcome === 'duplicate') return ['2 bookings', 'bad']
+  if (run.outcome === 'review')
+    return [
+      run.writes === 1 ? '1 pending request' : '2 pending requests',
+      run.writes === 1 ? 'neutral' : 'bad',
+    ]
+  if (run.outcome === 'unchanged') return ['10 AM kept', 'good']
+  return ['1 booking', 'good']
 }
-document
-  .querySelectorAll('[data-case]')
-  .forEach((button) => button.addEventListener('click', () => selectCase(button.dataset.case)))
-el('restart').onclick = () => draw(0)
-el('end').onclick = () => draw(last)
-el('prev').onclick = () => draw(index - 1)
-el('next').onclick = () => draw(index + 1)
-selectCase('lost')
+function staffNote(run) {
+  if (run.outcome === 'review')
+    return run.writes === 1
+      ? 'Check the pending change before moving the visit.'
+      : 'Review both pending requests before changing the schedule.'
+  if (run.outcome === 'unchanged') return 'Keep 10 AM and offer a different time.'
+  if (run.outcome === 'duplicate') return 'Check for duplicate records before sending reminders.'
+  return 'The calendar shows one visit at 2 PM.'
+}
+function draw(step) {
+  current = step
+  const final = step === titles.length - 1
+  if (final) pause()
+  const view = runs.map((run, i) => {
+    const s = run.steps[Math.min(step, run.steps.length - 1)]
+    const done = step >= run.steps.length - 1
+    const [heading, tone] = status(run, done, s)
+    const text = done ? reasons[key][i] : s.detail
+    const book =
+      visitBlock(10, Number(s.original), 'Released') +
+      visitBlock(2, s.later, key === 'taken' && step > 0 ? 'Unavailable' : 'No booking')
+    const title = names[i]
+    const calendar =
+      (s.original ? '10 AM kept. ' : '10 AM released. ') +
+      ['No 2 PM booking.', 'One 2 PM booking.', 'Two 2 PM bookings.'][s.later]
+    const result =
+      '<div class="outcome ' +
+      tone +
+      '">' +
+      icon(tone === 'bad' ? 'warn' : tone === 'good' ? 'check' : 'clock') +
+      heading +
+      '</div>'
+    const column =
+      '<article><h2>' +
+      title +
+      '</h2>' +
+      result +
+      '<div class="schedule">' +
+      book +
+      '</div><p class="explain">' +
+      text +
+      '</p></article>'
+    const history = run.steps
+      .slice(0, step + 1)
+      .map((event) => '<li><b>' + event.action + '</b><p>' + event.detail + '</p></li>')
+      .join('')
+    const note = done ? '<p><strong>Staff</strong> · ' + staffNote(run) + '</p>' : ''
+    return {
+      column,
+      patient: s.patient,
+      notice: title + ' · ' + heading + '. ' + calendar,
+      trace: '<article><h3>' + title + '</h3><ol>' + history + '</ol>' + note + '</article>',
+    }
+  })
+  const same = view[0].patient === view[1].patient
+  const quotes = same
+    ? '<q>' + view[0].patient + '</q>'
+    : view.map((v, i) => '<div><b>' + names[i] + '</b><q>' + v.patient + '</q></div>').join('')
+  el('message').classList.toggle('split', !same)
+  el('message').innerHTML =
+    (same
+      ? '<span class="messageLabel">' + icon('message') + 'Patient message</span>'
+      : '<span class="sr">Patient messages</span>') + quotes
+  el('pair').innerHTML = view.map((v) => v.column).join('')
+  el('trace').innerHTML = view.map((v) => v.trace).join('')
+  el('prev').disabled = step === 0
+  el('next').disabled = final
+  Array.from(el('track').children).forEach((b, i) => {
+    if (i === step) b.setAttribute('aria-current', 'step')
+    else b.removeAttribute('aria-current')
+    b.classList.toggle('past', i < step)
+  })
+  const action = timer ? 'Pause' : final ? 'Replay' : 'Play'
+  el('play').innerHTML = icon(action.toLowerCase()) + action
+  el('announcer').textContent =
+    titles[step] +
+    '. ' +
+    (same ? view[0].patient + ' ' : '') +
+    view.map((v) => v.notice + (same ? '' : ' ' + v.patient)).join(' ')
+}
+function pause() {
+  if (timer !== null) clearInterval(timer)
+  timer = null
+}
+function seek(i) {
+  pause()
+  draw(i)
+}
+el('prev').onclick = () => seek(current - 1)
+el('next').onclick = () => seek(current + 1)
+el('play').onclick = () => {
+  if (timer !== null) {
+    seek(current)
+    return
+  }
+  timer = setInterval(() => draw(current + 1), 2600)
+  draw(current === titles.length - 1 ? 0 : current)
+}
+window.addEventListener('pagehide', () => {
+  if (timer) seek(current)
+})
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && timer) seek(current)
+})
+startCases(choose)
